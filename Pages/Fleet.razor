@@ -1,0 +1,111 @@
+@page "/fleet"
+
+<PageTitle>Fleet Management - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000; margin-bottom: 4px;">Fleet Management</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Manage vehicles, maintenance, and fuel</MudText>
+            </div>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">
+                Add Vehicle
+            </MudButton>
+        </div>
+    </MudItem>
+
+    <!-- Fleet Stats -->
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Total Vehicles</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">28</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Active</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #10b981;">24</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">In Maintenance</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #f59e0b;">3</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Fuel Cost (Month)</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">KES 245K</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Vehicles List -->
+    <MudItem xs="12">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardHeader Class="pb-0">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 600; color: #000000;">Fleet Vehicles</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudTable Items="@_vehicles" Hover="true" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Registration</MudTh>
+                        <MudTh>Type</MudTh>
+                        <MudTh>Driver</MudTh>
+                        <MudTh>Capacity</MudTh>
+                        <MudTh>Next Service</MudTh>
+                        <MudTh>Status</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd><strong>@context.Registration</strong></MudTd>
+                        <MudTd>@context.Type</MudTd>
+                        <MudTd>@context.Driver</MudTd>
+                        <MudTd>@context.Capacity kg</MudTd>
+                        <MudTd>@context.NextService.ToString("MMM dd")</MudTd>
+                        <MudTd><MudChip Size="Size.Small" Color="@context.StatusColor">@context.Status</MudChip></MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<Vehicle> _vehicles = new();
+
+    protected override void OnInitialized()
+    {
+        _vehicles = new List<Vehicle>
+        {
+            new Vehicle { Registration = "KCA 234X", Type = "Van", Driver = "Michael Ochieng", Capacity = 1000, NextService = DateTime.Now.AddDays(15), Status = "Active", StatusColor = Color.Success },
+            new Vehicle { Registration = "KBZ 567Y", Type = "Truck", Driver = "Peter Mwangi", Capacity = 3000, NextService = DateTime.Now.AddDays(8), Status = "Active", StatusColor = Color.Success },
+            new Vehicle { Registration = "KCB 890Z", Type = "Van", Driver = "James Otieno", Capacity = 1000, NextService = DateTime.Now.AddDays(3), Status = "Maintenance", StatusColor = Color.Warning },
+            new Vehicle { Registration = "KDA 123A", Type = "Pickup", Driver = "David Kamau", Capacity = 500, NextService = DateTime.Now.AddDays(25), Status = "Active", StatusColor = Color.Success },
+        };
+    }
+
+    private class Vehicle
+    {
+        public string Registration { get; set; }
+        public string Type { get; set; }
+        public string Driver { get; set; }
+        public int Capacity { get; set; }
+        public DateTime NextService { get; set; }
+        public string Status { get; set; }
+        public Color StatusColor { get; set; }
+    }
+}

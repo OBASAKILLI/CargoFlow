@@ -1,0 +1,239 @@
+@page "/register"
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager NavigationManager
+@inject IToastService ToastService
+
+<PageTitle>Register - CargoFlow</PageTitle>
+
+<div class="auth-container">
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12" sm="10" md="8" lg="6">
+            <MudCard Elevation="4" Class="auth-card">
+                <MudCardContent>
+                    <div class="text-center mb-4">
+                        <MudText Typo="Typo.h4" Color="Color.Primary">Create Account</MudText>
+                        <MudText Typo="Typo.body1" Color="Color.Secondary">Join CargoFlow today</MudText>
+                    </div>
+
+                    <EditForm Model="@_model" OnValidSubmit="@HandleRegister">
+                        <DataAnnotationsValidator />
+                        
+                        <MudGrid>
+                            <MudItem xs="12" sm="6">
+                                <MudTextField @bind-Value="_model.FirstName" 
+                                            Label="First Name" 
+                                            Variant="Variant.Outlined" 
+                                            Required="true" />
+                            </MudItem>
+                            <MudItem xs="12" sm="6">
+                                <MudTextField @bind-Value="_model.LastName" 
+                                            Label="Last Name" 
+                                            Variant="Variant.Outlined" 
+                                            Required="true" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudTextField @bind-Value="_model.Email" 
+                                            Label="Email" 
+                                            Variant="Variant.Outlined" 
+                                            InputType="InputType.Email"
+                                            Required="true" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudTextField @bind-Value="_model.PhoneNumber" 
+                                            Label="Phone Number" 
+                                            Variant="Variant.Outlined" 
+                                            InputType="InputType.Telephone" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudTextField @bind-Value="_model.Password" 
+                                            Label="Password" 
+                                            Variant="Variant.Outlined" 
+                                            InputType="InputType.Password"
+                                            Required="true" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudTextField @bind-Value="_model.ConfirmPassword" 
+                                            Label="Confirm Password" 
+                                            Variant="Variant.Outlined" 
+                                            InputType="InputType.Password"
+                                            Required="true" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudSelect @bind-Value="_model.Role" 
+                                         Label="I want to register as" 
+                                         Variant="Variant.Outlined" 
+                                         Required="true">
+                                    <MudSelectItem Value="UserRole.Customer">Customer</MudSelectItem>
+                                    <MudSelectItem Value="UserRole.Driver">Driver</MudSelectItem>
+                                </MudSelect>
+                            </MudItem>
+
+                            @if (_model.Role == UserRole.Driver)
+                            {
+                                <MudItem xs="12" sm="6">
+                                    <MudTextField @bind-Value="_model.VehicleType" 
+                                                Label="Vehicle Type" 
+                                                Variant="Variant.Outlined" 
+                                                Required="true" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <MudTextField @bind-Value="_model.VehicleNumber" 
+                                                Label="Vehicle Number" 
+                                                Variant="Variant.Outlined" 
+                                                Required="true" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <MudTextField @bind-Value="_model.LicenseNumber" 
+                                                Label="License Number" 
+                                                Variant="Variant.Outlined" 
+                                                Required="true" />
+                                </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <MudNumericField @bind-Value="_model.VehicleCapacity" 
+                                                   Label="Vehicle Capacity (kg)" 
+                                                   Variant="Variant.Outlined" 
+                                                   Min="0" />
+                                </MudItem>
+                            }
+
+                            <MudItem xs="12">
+                                <MudCheckBox @bind-Checked="_model.AgreeToTerms" 
+                                           Label="I agree to the Terms and Conditions" 
+                                           Color="Color.Primary" 
+                                           Required="true" />
+                            </MudItem>
+
+                            <MudItem xs="12">
+                                <MudButton ButtonType="ButtonType.Submit" 
+                                         Variant="Variant.Filled" 
+                                         Color="Color.Primary" 
+                                         FullWidth="true"
+                                         Size="Size.Large"
+                                         Disabled="@_isLoading">
+                                    @if (_isLoading)
+                                    {
+                                        <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                                        <span class="ml-2">Creating Account...</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Create Account</span>
+                                    }
+                                </MudButton>
+                            </MudItem>
+                        </MudGrid>
+                    </EditForm>
+                </MudCardContent>
+            </MudCard>
+
+            <MudPaper Elevation="0" Class="text-center mt-3 pa-3">
+                <MudText>
+                    Already have an account? 
+                    <MudLink Href="/login" Color="Color.Primary">Sign In</MudLink>
+                </MudText>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</div>
+
+<style>
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: 12px;
+    }
+</style>
+
+@code {
+    private RegisterModel _model = new();
+    private bool _isLoading = false;
+
+    private async Task HandleRegister()
+    {
+        if (_model.Password != _model.ConfirmPassword)
+        {
+            ToastService.ShowError("Passwords do not match");
+            return;
+        }
+
+        if (!_model.AgreeToTerms)
+        {
+            ToastService.ShowError("Please agree to the terms and conditions");
+            return;
+        }
+
+        _isLoading = true;
+
+        try
+        {
+            var user = new ApplicationUser
+            {
+                UserName = _model.Email,
+                Email = _model.Email,
+                FirstName = _model.FirstName,
+                LastName = _model.LastName,
+                PhoneNumber = _model.PhoneNumber,
+                Role = _model.Role,
+                VehicleType = _model.VehicleType,
+                VehicleNumber = _model.VehicleNumber,
+                LicenseNumber = _model.LicenseNumber,
+                VehicleCapacity = _model.VehicleCapacity,
+                EmailConfirmed = true
+            };
+
+            var result = await UserManager.CreateAsync(user, _model.Password);
+
+            if (result.Succeeded)
+            {
+                var roleResult = await UserManager.AddToRoleAsync(user, _model.Role.ToString());
+                
+                if (roleResult.Succeeded)
+                {
+                    await SignInManager.SignInAsync(user, isPersistent: false);
+                    ToastService.ShowSuccess("Account created successfully!");
+                    NavigationManager.NavigateTo("/", true);
+                }
+            }
+            else
+            {
+                foreach (var error in result.Errors)
+                {
+                    ToastService.ShowError(error.Description);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"Registration error: {ex.Message}");
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private class RegisterModel
+    {
+        public string FirstName { get; set; } = "";
+        public string LastName { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string PhoneNumber { get; set; } = "";
+        public string Password { get; set; } = "";
+        public string ConfirmPassword { get; set; } = "";
+        public UserRole Role { get; set; } = UserRole.Customer;
+        public string? VehicleType { get; set; }
+        public string? VehicleNumber { get; set; }
+        public string? LicenseNumber { get; set; }
+        public double? VehicleCapacity { get; set; }
+        public bool AgreeToTerms { get; set; }
+    }
+}

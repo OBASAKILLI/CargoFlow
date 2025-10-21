@@ -1,0 +1,74 @@
+@page "/promotions"
+
+<PageTitle>Promotions - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <div>
+            <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000; margin-bottom: 4px;">Promotions & Discounts</MudText>
+            <MudText Typo="Typo.body2" Style="color: #6b7280;">Save money with our special offers</MudText>
+        </div>
+    </MudItem>
+
+    <!-- Apply Promo Code -->
+    <MudItem xs="12" md="6">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 2px solid #3b82f6; background: #eff6ff;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.h6" Style="font-weight: 600; color: #000000; margin-bottom: 16px;">Have a Promo Code?</MudText>
+                <div class="d-flex gap-2">
+                    <MudTextField @bind-Value="_promoCode" 
+                                Label="Enter Code" 
+                                Variant="Variant.Outlined"
+                                Style="background: white;" />
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Style="border-radius: 8px;">Apply</MudButton>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Active Promotions -->
+    @foreach (var promo in _promotions)
+    {
+        <MudItem xs="12" md="6">
+            <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+                <MudCardContent Class="pa-4">
+                    <div class="d-flex justify-space-between align-center mb-3">
+                        <MudChip Color="Color.Success" Size="Size.Small">@promo.Discount</MudChip>
+                        <MudText Typo="Typo.caption" Style="color: #6b7280;">Expires @promo.ExpiryDate.ToString("MMM dd")</MudText>
+                    </div>
+                    <MudText Typo="Typo.h6" Style="font-weight: 600; color: #000000; margin-bottom: 8px;">@promo.Title</MudText>
+                    <MudText Typo="Typo.body2" Style="color: #6b7280; margin-bottom: 12px;">@promo.Description</MudText>
+                    <div class="d-flex justify-space-between align-center">
+                        <MudText Typo="Typo.body2" Style="color: #3b82f6; font-weight: 600;">Code: @promo.Code</MudText>
+                        <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small">Copy Code</MudButton>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    private string _promoCode = "";
+    private List<Promotion> _promotions = new();
+
+    protected override void OnInitialized()
+    {
+        _promotions = new List<Promotion>
+        {
+            new Promotion { Title = "New User Discount", Description = "Get 20% off your first 3 bookings", Code = "WELCOME20", Discount = "20% OFF", ExpiryDate = DateTime.Now.AddDays(30) },
+            new Promotion { Title = "Weekend Special", Description = "15% discount on weekend deliveries", Code = "WEEKEND15", Discount = "15% OFF", ExpiryDate = DateTime.Now.AddDays(7) },
+            new Promotion { Title = "Bulk Booking", Description = "Save KES 500 on orders above KES 5,000", Code = "BULK500", Discount = "KES 500", ExpiryDate = DateTime.Now.AddDays(14) },
+            new Promotion { Title = "Referral Bonus", Description = "Refer a friend and both get KES 300", Code = "REFER300", Discount = "KES 300", ExpiryDate = DateTime.Now.AddDays(60) },
+        };
+    }
+
+    private class Promotion
+    {
+        public string Title { get; set; }
+        public string Description { get; set; }
+        public string Code { get; set; }
+        public string Discount { get; set; }
+        public DateTime ExpiryDate { get; set; }
+    }
+}

@@ -1,0 +1,253 @@
+@page "/booking/{BookingId:int}"
+@inject IBookingService BookingService
+@inject IToastService ToastService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Booking Details - CargoFlow</PageTitle>
+
+@if (_booking != null)
+{
+    <MudGrid>
+        <MudItem xs="12">
+            <MudBreadcrumbs Items="_breadcrumbs"></MudBreadcrumbs>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudCard Elevation="2">
+                <MudCardHeader Style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h5" Style="color: white;">Booking #@_booking.BookingNumber</MudText>
+                        <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.8);">
+                            Created on @_booking.CreatedAt.ToString("MMMM dd, yyyy 'at' HH:mm")
+                        </MudText>
+                    </CardHeaderContent>
+                    <CardHeaderActions>
+                        <MudChip Size="Size.Large" Style="background: rgba(255,255,255,0.2); color: white; font-weight: 600;">
+                            @_booking.Status
+                        </MudChip>
+                    </CardHeaderActions>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudGrid>
+                        <MudItem xs="12" md="6">
+                            <MudPaper Elevation="0" Class="pa-4" Style="background: #f8f9fa; border-radius: 8px;">
+                                <MudText Typo="Typo.h6" Class="mb-3">
+                                    <MudIcon Icon="@Icons.Material.Filled.LocationOn" Color="Color.Success" />
+                                    Pickup Information
+                                </MudText>
+                                <MudText Typo="Typo.body2"><strong>Address:</strong></MudText>
+                                <MudText Typo="Typo.body1" Class="mb-2">@_booking.PickupAddress</MudText>
+                                <MudText Typo="Typo.body2"><strong>Contact:</strong></MudText>
+                                <MudText Typo="Typo.body1">@_booking.PickupContactName</MudText>
+                                <MudText Typo="Typo.body1" Class="mb-2">@_booking.PickupContactPhone</MudText>
+                                <MudText Typo="Typo.body2"><strong>Scheduled:</strong></MudText>
+                                <MudText Typo="Typo.body1">@_booking.PickupDateTime.ToString("MMM dd, yyyy HH:mm")</MudText>
+                            </MudPaper>
+                        </MudItem>
+
+                        <MudItem xs="12" md="6">
+                            <MudPaper Elevation="0" Class="pa-4" Style="background: #f8f9fa; border-radius: 8px;">
+                                <MudText Typo="Typo.h6" Class="mb-3">
+                                    <MudIcon Icon="@Icons.Material.Filled.LocationOn" Color="Color.Error" />
+                                    Delivery Information
+                                </MudText>
+                                <MudText Typo="Typo.body2"><strong>Address:</strong></MudText>
+                                <MudText Typo="Typo.body1" Class="mb-2">@_booking.DeliveryAddress</MudText>
+                                <MudText Typo="Typo.body2"><strong>Contact:</strong></MudText>
+                                <MudText Typo="Typo.body1">@_booking.DeliveryContactName</MudText>
+                                <MudText Typo="Typo.body1" Class="mb-2">@_booking.DeliveryContactPhone</MudText>
+                                @if (_booking.DeliveryDateTime.HasValue)
+                                {
+                                    <MudText Typo="Typo.body2"><strong>Delivered:</strong></MudText>
+                                    <MudText Typo="Typo.body1">@_booking.DeliveryDateTime.Value.ToString("MMM dd, yyyy HH:mm")</MudText>
+                                }
+                            </MudPaper>
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudDivider Class="my-4" />
+                        </MudItem>
+
+                        <MudItem xs="12" md="6">
+                            <MudText Typo="Typo.h6" Class="mb-3">Cargo Details</MudText>
+                            <MudSimpleTable Dense="true">
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Description:</strong></td>
+                                        <td>@_booking.CargoDescription</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Type:</strong></td>
+                                        <td><MudChip Size="Size.Small">@_booking.CargoType</MudChip></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Weight:</strong></td>
+                                        <td>@_booking.Weight kg</td>
+                                    </tr>
+                                    @if (!string.IsNullOrEmpty(_booking.Dimensions))
+                                    {
+                                        <tr>
+                                            <td><strong>Dimensions:</strong></td>
+                                            <td>@_booking.Dimensions cm</td>
+                                        </tr>
+                                    }
+                                    <tr>
+                                        <td><strong>Fragile:</strong></td>
+                                        <td>@(_booking.IsFragile ? "Yes" : "No")</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Refrigeration:</strong></td>
+                                        <td>@(_booking.RequiresRefrigeration ? "Required" : "Not Required")</td>
+                                    </tr>
+                                </tbody>
+                            </MudSimpleTable>
+                        </MudItem>
+
+                        <MudItem xs="12" md="6">
+                            <MudText Typo="Typo.h6" Class="mb-3">Pricing & Payment</MudText>
+                            <MudSimpleTable Dense="true">
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Distance:</strong></td>
+                                        <td>@_booking.Distance km</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Estimated Price:</strong></td>
+                                        <td>${@_booking.EstimatedPrice:F2}</td>
+                                    </tr>
+                                    @if (_booking.FinalPrice.HasValue)
+                                    {
+                                        <tr>
+                                            <td><strong>Final Price:</strong></td>
+                                            <td><MudText Typo="Typo.h6" Color="Color.Success">${@_booking.FinalPrice.Value:F2}</MudText></td>
+                                        </tr>
+                                    }
+                                    <tr>
+                                        <td><strong>Payment Method:</strong></td>
+                                        <td>@_booking.PaymentMethod</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Payment Status:</strong></td>
+                                        <td><MudChip Size="Size.Small" Color="@GetPaymentStatusColor()">@_booking.PaymentStatus</MudChip></td>
+                                    </tr>
+                                </tbody>
+                            </MudSimpleTable>
+                        </MudItem>
+
+                        @if (_booking.Driver != null)
+                        {
+                            <MudItem xs="12">
+                                <MudDivider Class="my-4" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudText Typo="Typo.h6" Class="mb-3">Driver Information</MudText>
+                                <MudPaper Elevation="0" Class="pa-4" Style="background: #f8f9fa; border-radius: 8px;">
+                                    <MudGrid>
+                                        <MudItem xs="12" sm="6">
+                                            <MudText><strong>Name:</strong> @_booking.Driver.FirstName @_booking.Driver.LastName</MudText>
+                                            <MudText><strong>Phone:</strong> @_booking.Driver.PhoneNumber</MudText>
+                                            <MudText><strong>Vehicle:</strong> @_booking.Driver.VehicleType (@_booking.Driver.VehicleNumber)</MudText>
+                                        </MudItem>
+                                        <MudItem xs="12" sm="6">
+                                            <MudText><strong>Rating:</strong></MudText>
+                                            <MudRating ReadOnly="true" SelectedValue="@((int)_booking.Driver.Rating)" />
+                                            <MudText Typo="Typo.body2">@_booking.Driver.TotalTrips trips completed</MudText>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudPaper>
+                            </MudItem>
+                        }
+
+                        @if (!string.IsNullOrEmpty(_booking.SpecialInstructions))
+                        {
+                            <MudItem xs="12">
+                                <MudAlert Severity="Severity.Info">
+                                    <strong>Special Instructions:</strong> @_booking.SpecialInstructions
+                                </MudAlert>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudButton Variant="Variant.Filled" 
+                             Color="Color.Primary" 
+                             StartIcon="@Icons.Material.Filled.LocationOn"
+                             Href="@($"/track/{_booking.BookingNumber}")">
+                        Track Cargo
+                    </MudButton>
+                    @if (_booking.Status == BookingStatus.Pending || _booking.Status == BookingStatus.Accepted)
+                    {
+                        <MudButton Variant="Variant.Outlined" 
+                                 Color="Color.Error" 
+                                 StartIcon="@Icons.Material.Filled.Cancel"
+                                 OnClick="@CancelBooking">
+                            Cancel Booking
+                        </MudButton>
+                    }
+                    @if (_booking.Status == BookingStatus.Delivered && _booking.Review == null)
+                    {
+                        <MudButton Variant="Variant.Outlined" 
+                                 Color="Color.Primary" 
+                                 StartIcon="@Icons.Material.Filled.Star">
+                            Leave Review
+                        </MudButton>
+                    }
+                </MudCardActions>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+}
+else
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+
+@code {
+    [Parameter]
+    public int BookingId { get; set; }
+
+    private Booking? _booking;
+    private List<BreadcrumbItem> _breadcrumbs = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _booking = await BookingService.GetBookingByIdAsync(BookingId);
+        
+        _breadcrumbs = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem("Home", href: "/"),
+            new BreadcrumbItem("My Bookings", href: "/my-bookings"),
+            new BreadcrumbItem($"Booking #{_booking?.BookingNumber}", href: null, disabled: true)
+        };
+    }
+
+    private Color GetPaymentStatusColor()
+    {
+        return _booking?.PaymentStatus switch
+        {
+            PaymentStatus.Pending => Color.Default,
+            PaymentStatus.Processing => Color.Info,
+            PaymentStatus.Completed => Color.Success,
+            PaymentStatus.Failed => Color.Error,
+            PaymentStatus.Refunded => Color.Warning,
+            _ => Color.Default
+        };
+    }
+
+    private async Task CancelBooking()
+    {
+        if (_booking != null)
+        {
+            var success = await BookingService.CancelBookingAsync(_booking.Id, "Cancelled by customer");
+            if (success)
+            {
+                ToastService.ShowSuccess("Booking cancelled successfully");
+                NavigationManager.NavigateTo("/my-bookings");
+            }
+            else
+            {
+                ToastService.ShowError("Failed to cancel booking");
+            }
+        }
+    }
+}

@@ -1,0 +1,185 @@
+@page "/payments"
+
+<PageTitle>Payments - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000; margin-bottom: 4px;">Payments</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Manage your payment methods and transactions</MudText>
+            </div>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+                      Style="border-radius: 8px; text-transform: none; font-weight: 600;">
+                Add Payment Method
+            </MudButton>
+        </div>
+    </MudItem>
+
+    <!-- Payment Stats -->
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <div class="d-flex justify-space-between align-center mb-2">
+                    <div style="background: #eff6ff; padding: 10px; border-radius: 10px;">
+                        <MudIcon Icon="@Icons.Material.Filled.AccountBalance" Style="color: #3b82f6; font-size: 24px;" />
+                    </div>
+                </div>
+                <MudText Typo="Typo.body2" Style="color: #6b7280; font-weight: 500; margin-bottom: 4px;">Total Paid</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">KES 135,675</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <div class="d-flex justify-space-between align-center mb-2">
+                    <div style="background: #fef3c7; padding: 10px; border-radius: 10px;">
+                        <MudIcon Icon="@Icons.Material.Filled.Pending" Style="color: #f59e0b; font-size: 24px;" />
+                    </div>
+                </div>
+                <MudText Typo="Typo.body2" Style="color: #6b7280; font-weight: 500; margin-bottom: 4px;">Pending</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">KES 12,300</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <div class="d-flex justify-space-between align-center mb-2">
+                    <div style="background: #f0fdf4; padding: 10px; border-radius: 10px;">
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Style="color: #10b981; font-size: 24px;" />
+                    </div>
+                </div>
+                <MudText Typo="Typo.body2" Style="color: #6b7280; font-weight: 500; margin-bottom: 4px;">Completed</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">8</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <div class="d-flex justify-space-between align-center mb-2">
+                    <div style="background: #fee2e2; padding: 10px; border-radius: 10px;">
+                        <MudIcon Icon="@Icons.Material.Filled.Error" Style="color: #ef4444; font-size: 24px;" />
+                    </div>
+                </div>
+                <MudText Typo="Typo.body2" Style="color: #6b7280; font-weight: 500; margin-bottom: 4px;">Failed</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">1</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Payment Methods -->
+    <MudItem xs="12">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardHeader Class="pb-0">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 600; color: #000000;">Payment Methods</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudGrid>
+                    <MudItem xs="12" md="4">
+                        <MudCard Elevation="0" Style="border: 2px solid #3b82f6; border-radius: 12px;">
+                            <MudCardContent Class="pa-4">
+                                <div class="d-flex align-center mb-3">
+                                    <MudIcon Icon="@Icons.Material.Filled.PhoneAndroid" Style="color: #10b981; font-size: 32px; margin-right: 12px;" />
+                                    <div>
+                                        <MudText Typo="Typo.h6" Style="color: #000000; font-weight: 600;">M-Pesa</MudText>
+                                        <MudText Typo="Typo.body2" Style="color: #6b7280;">+254 712 345 678</MudText>
+                                    </div>
+                                </div>
+                                <MudChip Size="Size.Small" Color="Color.Success">Primary</MudChip>
+                            </MudCardContent>
+                        </MudCard>
+                    </MudItem>
+                    <MudItem xs="12" md="4">
+                        <MudCard Elevation="0" Style="border: 1px solid #e2e8f0; border-radius: 12px;">
+                            <MudCardContent Class="pa-4">
+                                <div class="d-flex align-center mb-3">
+                                    <MudIcon Icon="@Icons.Material.Filled.CreditCard" Style="color: #3b82f6; font-size: 32px; margin-right: 12px;" />
+                                    <div>
+                                        <MudText Typo="Typo.h6" Style="color: #000000; font-weight: 600;">Visa Card</MudText>
+                                        <MudText Typo="Typo.body2" Style="color: #6b7280;">**** 4532</MudText>
+                                    </div>
+                                </div>
+                                <MudText Typo="Typo.caption" Style="color: #6b7280;">Expires 12/25</MudText>
+                            </MudCardContent>
+                        </MudCard>
+                    </MudItem>
+                </MudGrid>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Recent Transactions -->
+    <MudItem xs="12">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardHeader Class="pb-0">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 600; color: #000000;">Recent Transactions</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudTable Items="@_transactions" Hover="true" Striped="true" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Transaction ID</MudTh>
+                        <MudTh>Booking</MudTh>
+                        <MudTh>Method</MudTh>
+                        <MudTh>Amount</MudTh>
+                        <MudTh>Status</MudTh>
+                        <MudTh>Date</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="ID">@context.Id</MudTd>
+                        <MudTd DataLabel="Booking">@context.BookingNumber</MudTd>
+                        <MudTd DataLabel="Method">
+                            <div class="d-flex align-center">
+                                <MudIcon Icon="@context.Icon" Size="Size.Small" Style="margin-right: 8px;" />
+                                @context.Method
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="Amount"><strong>KES @context.Amount.ToString("N0")</strong></MudTd>
+                        <MudTd DataLabel="Status">
+                            <MudChip Size="Size.Small" Color="@context.StatusColor">@context.Status</MudChip>
+                        </MudTd>
+                        <MudTd DataLabel="Date">@context.Date.ToString("MMM dd, yyyy")</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<Transaction> _transactions = new();
+
+    protected override void OnInitialized()
+    {
+        // Sample transaction data
+        _transactions = new List<Transaction>
+        {
+            new Transaction { Id = "TXN001", BookingNumber = "CF20241021001", Method = "M-Pesa", Icon = Icons.Material.Filled.PhoneAndroid, Amount = 12750, Status = "Completed", StatusColor = Color.Success, Date = DateTime.Now.AddDays(-1) },
+            new Transaction { Id = "TXN002", BookingNumber = "CF20241021002", Method = "M-Pesa", Icon = Icons.Material.Filled.PhoneAndroid, Amount = 9750, Status = "Completed", StatusColor = Color.Success, Date = DateTime.Now.AddDays(-2) },
+            new Transaction { Id = "TXN003", BookingNumber = "CF20241021003", Method = "Visa Card", Icon = Icons.Material.Filled.CreditCard, Amount = 12825, Status = "Completed", StatusColor = Color.Success, Date = DateTime.Now.AddDays(-3) },
+            new Transaction { Id = "TXN004", BookingNumber = "CF20241021004", Method = "M-Pesa", Icon = Icons.Material.Filled.PhoneAndroid, Amount = 14250, Status = "Pending", StatusColor = Color.Warning, Date = DateTime.Now },
+            new Transaction { Id = "TXN005", BookingNumber = "CF20241021005", Method = "M-Pesa", Icon = Icons.Material.Filled.PhoneAndroid, Amount = 4200, Status = "Failed", StatusColor = Color.Error, Date = DateTime.Now.AddHours(-2) },
+        };
+    }
+
+    private class Transaction
+    {
+        public string Id { get; set; }
+        public string BookingNumber { get; set; }
+        public string Method { get; set; }
+        public string Icon { get; set; }
+        public decimal Amount { get; set; }
+        public string Status { get; set; }
+        public Color StatusColor { get; set; }
+        public DateTime Date { get; set; }
+    }
+}

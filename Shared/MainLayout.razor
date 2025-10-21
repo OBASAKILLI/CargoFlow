@@ -1,0 +1,92 @@
+@inherits LayoutComponentBase
+@using Blazored.Toast.Configuration
+@inject NavigationManager NavigationManager
+
+<MudThemeProvider Theme="@_theme" />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<BlazoredToasts Position="ToastPosition.TopRight" />
+
+<MudLayout>
+    <MudAppBar Elevation="0" Style="background: white; border-bottom: 2px solid #3b82f6;">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Style="color: #000000;" Edge="Edge.Start" OnClick="@ToggleDrawer" />
+        <MudText Typo="Typo.h5" Class="ml-3" Style="font-weight: 700; color: #000000; letter-spacing: -0.5px;">
+            <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Style="color: #3b82f6; margin-right: 8px;" /> CargoFlow
+        </MudText>
+        <MudSpacer />
+        <MudBadge Content="3" Color="Color.Error" Overlap="true" Class="mr-4">
+            <MudIconButton Icon="@Icons.Material.Filled.Notifications" Style="color: #000000;" />
+        </MudBadge>
+        <MudMenu Icon="@Icons.Material.Filled.AccountCircle" Style="color: #000000;" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+            <MudMenuItem Icon="@Icons.Material.Filled.Person">Profile</MudMenuItem>
+            <MudMenuItem Icon="@Icons.Material.Filled.Settings">Settings</MudMenuItem>
+            <MudDivider />
+            <MudMenuItem Icon="@Icons.Material.Filled.Logout">Logout</MudMenuItem>
+        </MudMenu>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="@_drawerOpen" Elevation="0" ClipMode="DrawerClipMode.Always" Style="background: white; border-right: 1px solid #e5e7eb;">
+        <MudDrawerHeader Style="background: white; padding: 20px; border-bottom: 1px solid #e5e7eb;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="background: #3b82f6; padding: 8px; border-radius: 8px;">
+                    <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Style="color: white; font-size: 24px;" />
+                </div>
+                <div>
+                    <MudText Typo="Typo.h6" Style="color: #000000; font-weight: 700; margin: 0;">CargoFlow</MudText>
+                    <MudText Typo="Typo.caption" Style="color: #6b7280;">Logistics Platform</MudText>
+                </div>
+            </div>
+        </MudDrawerHeader>
+        <NavMenu />
+    </MudDrawer>
+
+    <MudMainContent Style="background: #f9fafb;">
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+    private MudTheme _theme = new MudTheme()
+    {
+        Palette = new PaletteLight()
+        {
+            Primary = "#3b82f6",
+            Secondary = "#1d4ed8",
+            Success = "#10b981",
+            Info = "#06b6d4",
+            Warning = "#f59e0b",
+            Error = "#ef4444",
+            AppbarBackground = "#ffffff",
+            Background = "#f9fafb",
+            Surface = "#ffffff",
+            DrawerBackground = "#ffffff",
+            TextPrimary = "#000000",
+            TextSecondary = "#6b7280"
+        },
+        Typography = new Typography()
+        {
+            Default = new Default()
+            {
+                FontFamily = new[] { "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif" }
+            }
+        },
+        LayoutProperties = new LayoutProperties()
+        {
+            DrawerWidthLeft = "260px"
+        }
+    };
+
+    private void ToggleDrawer()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private async Task Logout()
+    {
+        // Implement logout logic
+        NavigationManager.NavigateTo("/logout", true);
+    }
+}

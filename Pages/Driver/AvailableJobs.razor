@@ -1,0 +1,133 @@
+@page "/available-jobs"
+@inject IBookingService BookingService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IToastService ToastService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Available Jobs - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudText Typo="Typo.h4" Class="mb-4">Available Jobs</MudText>
+    </MudItem>
+
+    @if (_pendingBookings.Any())
+    {
+        @foreach (var booking in _pendingBookings)
+        {
+            <MudItem xs="12" md="6" lg="4">
+                <MudCard Elevation="2" Class="booking-card">
+                    <MudCardHeader Style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <CardHeaderContent>
+                            <MudText Typo="Typo.h6" Style="color: white;">@booking.BookingNumber</MudText>
+                            <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.8);">
+                                @booking.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+                            </MudText>
+                        </CardHeaderContent>
+                    </MudCardHeader>
+                    <MudCardContent>
+                        <MudGrid>
+                            <MudItem xs="12">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Pickup</MudText>
+                                <MudText Typo="Typo.body2" Class="mb-2">
+                                    <MudIcon Icon="@Icons.Material.Filled.LocationOn" Size="Size.Small" Color="Color.Success" />
+                                    @booking.PickupAddress
+                                </MudText>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Delivery</MudText>
+                                <MudText Typo="Typo.body2" Class="mb-2">
+                                    <MudIcon Icon="@Icons.Material.Filled.LocationOn" Size="Size.Small" Color="Color.Error" />
+                                    @booking.DeliveryAddress
+                                </MudText>
+                            </MudItem>
+                            <MudItem xs="6">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Distance</MudText>
+                                <MudText Typo="Typo.body1">@booking.Distance km</MudText>
+                            </MudItem>
+                            <MudItem xs="6">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Weight</MudText>
+                                <MudText Typo="Typo.body1">@booking.Weight kg</MudText>
+                            </MudItem>
+                            <MudItem xs="6">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Cargo Type</MudText>
+                                <MudChip Size="Size.Small">@booking.CargoType</MudChip>
+                            </MudItem>
+                            <MudItem xs="6">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Earnings</MudText>
+                                <MudText Typo="Typo.h6" Color="Color.Success">$@booking.EstimatedPrice.ToString("F2")</MudText>
+                            </MudItem>
+                            @if (booking.IsFragile)
+                            {
+                                <MudItem xs="12">
+                                    <MudChip Size="Size.Small" Color="Color.Warning" Icon="@Icons.Material.Filled.Warning">
+                                        Fragile
+                                    </MudChip>
+                                </MudItem>
+                            }
+                        </MudGrid>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButton Variant="Variant.Filled" 
+                                 Color="Color.Primary" 
+                                 FullWidth="true"
+                                 OnClick="@(() => AcceptJob(booking.Id))">
+                            Accept Job
+                        </MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        }
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudCard Elevation="2">
+                <MudCardContent>
+                    <div class="text-center py-8">
+                        <MudIcon Icon="@Icons.Material.Filled.Work" Size="Size.Large" Color="Color.Secondary" />
+                        <MudText Typo="Typo.h6" Class="mt-4">No available jobs at the moment</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Check back later for new delivery opportunities
+                        </MudText>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    private List<Booking> _pendingBookings = new();
+    private string _driverId = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        _driverId = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
+
+        await LoadPendingBookings();
+    }
+
+    private async Task LoadPendingBookings()
+    {
+        _pendingBookings = await BookingService.GetPendingBookingsAsync();
+    }
+
+    private async Task AcceptJob(int bookingId)
+    {
+        var success = await BookingService.AcceptBookingAsync(bookingId, _driverId);
+        
+        if (success)
+        {
+            ToastService.ShowSuccess("Job accepted successfully!");
+            NavigationManager.NavigateTo("/active-deliveries");
+        }
+        else
+        {
+            ToastService.ShowError("Failed to accept job. It may have been taken by another driver.");
+            await LoadPendingBookings();
+        }
+    }
+}

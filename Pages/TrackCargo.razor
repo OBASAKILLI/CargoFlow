@@ -1,0 +1,269 @@
+@page "/track"
+@page "/track/{TrackingInput}"
+@inject IBookingService BookingService
+@inject IToastService ToastService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Track Cargo - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-4">
+        <div style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 16px; color: white; box-shadow: 0 8px 24px rgba(240, 147, 251, 0.3);">
+            <MudText Typo="Typo.h3" Style="font-weight: 800; margin-bottom: 8px;">📍 Track Your Cargo</MudText>
+            <MudText Typo="Typo.h6" Style="font-weight: 400; opacity: 0.9;">Real-time Location Tracking</MudText>
+        </div>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudCard Elevation="2">
+            <MudCardContent>
+                <MudTextField @bind-Value="_searchNumber" 
+                            Label="Booking or Tracking Number" 
+                            Variant="Variant.Outlined" 
+                            Adornment="Adornment.End"
+                            AdornmentIcon="@Icons.Material.Filled.Search"
+                            OnAdornmentClick="@SearchBooking" />
+                <MudButton Variant="Variant.Filled" 
+                         Color="Color.Primary" 
+                         FullWidth="true" 
+                         Class="mt-3"
+                         OnClick="@SearchBooking">
+                    Track
+                </MudButton>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    @if (_booking != null)
+    {
+        <MudItem xs="12" md="8">
+            <MudCard Elevation="2">
+                <MudCardHeader Style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6" Style="color: white;">Booking #@_booking.BookingNumber</MudText>
+                        <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.8);">
+                            Tracking Code: @_booking.TrackingCode
+                        </MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudTimeline TimelineOrientation="TimelineOrientation.Vertical">
+                        <MudTimelineItem Color="@GetTimelineColor(BookingStatus.Pending)" 
+                                       Size="Size.Small"
+                                       Elevation="2">
+                            <ItemOpposite>
+                                <MudText Typo="Typo.body2">@_booking.CreatedAt.ToString("MMM dd, HH:mm")</MudText>
+                            </ItemOpposite>
+                            <ItemContent>
+                                <MudText Typo="Typo.h6">Booking Created</MudText>
+                                <MudText Typo="Typo.body2">Your booking has been created</MudText>
+                            </ItemContent>
+                        </MudTimelineItem>
+
+                        @if (_booking.AcceptedAt.HasValue)
+                        {
+                            <MudTimelineItem Color="@GetTimelineColor(BookingStatus.Accepted)" 
+                                           Size="Size.Small"
+                                           Elevation="2">
+                                <ItemOpposite>
+                                    <MudText Typo="Typo.body2">@_booking.AcceptedAt.Value.ToString("MMM dd, HH:mm")</MudText>
+                                </ItemOpposite>
+                                <ItemContent>
+                                    <MudText Typo="Typo.h6">Driver Assigned</MudText>
+                                    <MudText Typo="Typo.body2">Driver: @(_booking.Driver?.FirstName ?? "N/A") @(_booking.Driver?.LastName ?? "")</MudText>
+                                </ItemContent>
+                            </MudTimelineItem>
+                        }
+
+                        @if (_booking.PickedUpAt.HasValue)
+                        {
+                            <MudTimelineItem Color="@GetTimelineColor(BookingStatus.PickedUp)" 
+                                           Size="Size.Small"
+                                           Elevation="2">
+                                <ItemOpposite>
+                                    <MudText Typo="Typo.body2">@_booking.PickedUpAt.Value.ToString("MMM dd, HH:mm")</MudText>
+                                </ItemOpposite>
+                                <ItemContent>
+                                    <MudText Typo="Typo.h6">Cargo Picked Up</MudText>
+                                    <MudText Typo="Typo.body2">From: @_booking.PickupAddress</MudText>
+                                </ItemContent>
+                            </MudTimelineItem>
+                        }
+
+                        @if (_booking.Status == BookingStatus.InTransit)
+                        {
+                            <MudTimelineItem Color="Color.Primary" 
+                                           Size="Size.Small"
+                                           Elevation="2">
+                                <ItemContent>
+                                    <MudText Typo="Typo.h6">In Transit</MudText>
+                                    <MudText Typo="Typo.body2">Your cargo is on the way</MudText>
+                                </ItemContent>
+                            </MudTimelineItem>
+                        }
+
+                        @if (_booking.DeliveredAt.HasValue)
+                        {
+                            <MudTimelineItem Color="Color.Success" 
+                                           Size="Size.Small"
+                                           Elevation="2">
+                                <ItemOpposite>
+                                    <MudText Typo="Typo.body2">@_booking.DeliveredAt.Value.ToString("MMM dd, HH:mm")</MudText>
+                                </ItemOpposite>
+                                <ItemContent>
+                                    <MudText Typo="Typo.h6">Delivered</MudText>
+                                    <MudText Typo="Typo.body2">To: @_booking.DeliveryAddress</MudText>
+                                </ItemContent>
+                            </MudTimelineItem>
+                        }
+                    </MudTimeline>
+
+                    <MudDivider Class="my-4" />
+
+                    <MudGrid>
+                        <MudItem xs="12" sm="6">
+                            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Current Status</MudText>
+                            <MudChip Color="@GetStatusColor(_booking.Status)" Size="Size.Medium">
+                                @_booking.Status
+                            </MudChip>
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Estimated Price</MudText>
+                            <MudText Typo="Typo.h6">$@_booking.EstimatedPrice.ToString("F2")</MudText>
+                        </MudItem>
+                    </MudGrid>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudCard Elevation="2">
+                <MudCardHeader>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">Live Location</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <div id="map" style="height: 400px; width: 100%; border-radius: 8px;"></div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudCard Elevation="2">
+                <MudCardHeader>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">Booking Details</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudGrid>
+                        <MudItem xs="12" md="6">
+                            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Pickup Address</MudText>
+                            <MudText>@_booking.PickupAddress</MudText>
+                            <MudText Typo="Typo.body2">Contact: @_booking.PickupContactName (@_booking.PickupContactPhone)</MudText>
+                        </MudItem>
+                        <MudItem xs="12" md="6">
+                            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Delivery Address</MudText>
+                            <MudText>@_booking.DeliveryAddress</MudText>
+                            <MudText Typo="Typo.body2">Contact: @_booking.DeliveryContactName (@_booking.DeliveryContactPhone)</MudText>
+                        </MudItem>
+                        <MudItem xs="12" md="6">
+                            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Cargo Description</MudText>
+                            <MudText>@_booking.CargoDescription</MudText>
+                        </MudItem>
+                        <MudItem xs="12" md="6">
+                            <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Weight & Type</MudText>
+                            <MudText>@_booking.Weight kg - @_booking.CargoType</MudText>
+                        </MudItem>
+                    </MudGrid>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    [Parameter]
+    public string? BookingNumber { get; set; }
+
+    [Parameter]
+    public string? TrackingInput { get; set; }
+    
+    private Booking? _booking;
+    private string _searchNumber = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // If tracking input is provided via URL, search automatically
+        if (!string.IsNullOrEmpty(TrackingInput))
+        {
+            _searchNumber = TrackingInput;
+            await SearchBooking();
+        }
+        else if (!string.IsNullOrEmpty(BookingNumber))
+        {
+            _searchNumber = BookingNumber;
+            await SearchBooking();
+        }
+    }
+
+    private async Task SearchBooking()
+    {
+        if (string.IsNullOrWhiteSpace(_searchNumber))
+        {
+            ToastService.ShowWarning("Please enter a booking or tracking number");
+            return;
+        }
+
+        _booking = await BookingService.GetBookingByNumberAsync(_searchNumber);
+
+        if (_booking == null)
+        {
+            ToastService.ShowError("Booking not found");
+        }
+        else
+        {
+            ToastService.ShowSuccess("Booking found!");
+            await InitializeMap();
+        }
+    }
+
+    private async Task InitializeMap()
+    {
+        if (_booking != null)
+        {
+            await JSRuntime.InvokeVoidAsync("initMap", 
+                _booking.PickupLatitude, 
+                _booking.PickupLongitude,
+                _booking.DeliveryLatitude,
+                _booking.DeliveryLongitude);
+        }
+    }
+
+    private Color GetStatusColor(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => Color.Default,
+            BookingStatus.Accepted => Color.Info,
+            BookingStatus.PickedUp => Color.Primary,
+            BookingStatus.InTransit => Color.Primary,
+            BookingStatus.Delivered => Color.Success,
+            BookingStatus.Cancelled => Color.Error,
+            _ => Color.Default
+        };
+    }
+
+    private Color GetTimelineColor(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => Color.Info,
+            BookingStatus.Accepted => Color.Primary,
+            BookingStatus.PickedUp => Color.Primary,
+            BookingStatus.Delivered => Color.Success,
+            _ => Color.Default
+        };
+    }
+}

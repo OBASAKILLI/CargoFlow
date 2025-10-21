@@ -1,0 +1,133 @@
+@page "/customer/portal"
+
+<PageTitle>Customer Portal - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000; margin-bottom: 4px;">Customer Portal</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Welcome back, John Kamau</MudText>
+            </div>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Href="/new-booking">
+                New Booking
+            </MudButton>
+        </div>
+    </MudItem>
+
+    <!-- Quick Stats -->
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <div class="d-flex align-center mb-2">
+                    <div style="background: #eff6ff; padding: 10px; border-radius: 10px; margin-right: 12px;">
+                        <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Style="color: #3b82f6; font-size: 24px;" />
+                    </div>
+                    <div>
+                        <MudText Typo="Typo.body2" Style="color: #6b7280;">Total Bookings</MudText>
+                        <MudText Typo="Typo.h5" Style="font-weight: 700; color: #000000;">24</MudText>
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <div class="d-flex align-center mb-2">
+                    <div style="background: #fef3c7; padding: 10px; border-radius: 10px; margin-right: 12px;">
+                        <MudIcon Icon="@Icons.Material.Filled.Star" Style="color: #f59e0b; font-size: 24px;" />
+                    </div>
+                    <div>
+                        <MudText Typo="Typo.body2" Style="color: #6b7280;">Loyalty Points</MudText>
+                        <MudText Typo="Typo.h5" Style="font-weight: 700; color: #000000;">1,250</MudText>
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <div class="d-flex align-center mb-2">
+                    <div style="background: #f0fdf4; padding: 10px; border-radius: 10px; margin-right: 12px;">
+                        <MudIcon Icon="@Icons.Material.Filled.Savings" Style="color: #10b981; font-size: 24px;" />
+                    </div>
+                    <div>
+                        <MudText Typo="Typo.body2" Style="color: #6b7280;">Total Saved</MudText>
+                        <MudText Typo="Typo.h5" Style="font-weight: 700; color: #000000;">KES 5,400</MudText>
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <div class="d-flex align-center mb-2">
+                    <div style="background: #ecfeff; padding: 10px; border-radius: 10px; margin-right: 12px;">
+                        <MudIcon Icon="@Icons.Material.Filled.People" Style="color: #06b6d4; font-size: 24px;" />
+                    </div>
+                    <div>
+                        <MudText Typo="Typo.body2" Style="color: #6b7280;">Referrals</MudText>
+                        <MudText Typo="Typo.h5" Style="font-weight: 700; color: #000000;">8</MudText>
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Favorite Addresses -->
+    <MudItem xs="12" md="6">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardHeader Class="pb-0">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 600; color: #000000;">Favorite Addresses</MudText>
+                </CardHeaderContent>
+                <CardHeaderActions>
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small">Add New</MudButton>
+                </CardHeaderActions>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudList Dense="true">
+                    <MudListItem Icon="@Icons.Material.Filled.Home">
+                        <div>
+                            <MudText Typo="Typo.body2" Style="font-weight: 600;">Home</MudText>
+                            <MudText Typo="Typo.caption" Style="color: #6b7280;">Westlands, Nairobi</MudText>
+                        </div>
+                    </MudListItem>
+                    <MudListItem Icon="@Icons.Material.Filled.Work">
+                        <div>
+                            <MudText Typo="Typo.body2" Style="font-weight: 600;">Office</MudText>
+                            <MudText Typo="Typo.caption" Style="color: #6b7280;">CBD, Nairobi</MudText>
+                        </div>
+                    </MudListItem>
+                    <MudListItem Icon="@Icons.Material.Filled.LocationOn">
+                        <div>
+                            <MudText Typo="Typo.body2" Style="font-weight: 600;">Warehouse</MudText>
+                            <MudText Typo="Typo.caption" Style="color: #6b7280;">Industrial Area, Nairobi</MudText>
+                        </div>
+                    </MudListItem>
+                </MudList>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Referral Program -->
+    <MudItem xs="12" md="6">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 2px solid #3b82f6; background: #eff6ff;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.h6" Style="font-weight: 600; color: #000000; margin-bottom: 8px;">Refer & Earn</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280; margin-bottom: 16px;">Share your code and earn KES 300 for each referral</MudText>
+                <div style="background: white; padding: 16px; border-radius: 8px; margin-bottom: 12px;">
+                    <MudText Typo="Typo.caption" Style="color: #6b7280;">Your Referral Code</MudText>
+                    <MudText Typo="Typo.h5" Style="font-weight: 700; color: #3b82f6;">JOHN2024</MudText>
+                </div>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true">Share Code</MudButton>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>

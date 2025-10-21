@@ -1,0 +1,67 @@
+@page "/messages"
+
+<PageTitle>Messages - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">Messages</MudText>
+        <MudText Typo="Typo.body2" Style="color: #6b7280;">Chat with drivers and support</MudText>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardHeader Class="pb-0">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 600;">Conversations</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudList Dense="true">
+                    @foreach (var chat in _chats)
+                    {
+                        <MudListItem>
+                            <div class="d-flex align-center">
+                                <MudAvatar Color="Color.Primary" Size="Size.Small" Style="margin-right: 12px;">@chat.Name[0]</MudAvatar>
+                                <div style="flex: 1;">
+                                    <MudText Typo="Typo.body2" Style="font-weight: 600;">@chat.Name</MudText>
+                                    <MudText Typo="Typo.caption" Style="color: #6b7280;">@chat.LastMessage</MudText>
+                                </div>
+                                @if (chat.Unread > 0)
+                                {
+                                    <MudChip Size="Size.Small" Color="Color.Error">@chat.Unread</MudChip>
+                                }
+                            </div>
+                        </MudListItem>
+                    }
+                </MudList>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" md="8">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0; height: 500px;">
+            <MudCardContent Class="d-flex flex-column" Style="height: 100%;">
+                <div style="text-align: center; margin: auto;">
+                    <MudIcon Icon="@Icons.Material.Filled.Message" Style="font-size: 64px; color: #d1d5db;" />
+                    <MudText Typo="Typo.h6" Style="color: #6b7280; margin-top: 16px;">Select a conversation</MudText>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<Chat> _chats = new()
+    {
+        new Chat { Name = "Michael Ochieng", LastMessage = "Package delivered successfully", Unread = 0 },
+        new Chat { Name = "Support Team", LastMessage = "How can we help you?", Unread = 2 },
+        new Chat { Name = "Peter Mwangi", LastMessage = "On my way to pickup location", Unread = 1 },
+    };
+
+    private class Chat
+    {
+        public string Name { get; set; }
+        public string LastMessage { get; set; }
+        public int Unread { get; set; }
+    }
+}

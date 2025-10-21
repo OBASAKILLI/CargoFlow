@@ -1,0 +1,310 @@
+@page "/new-booking"
+@inject IBookingService BookingService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+@inject IToastService ToastService
+
+<PageTitle>New Booking - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000; margin-bottom: 4px;">Create New Booking</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Fill in the details to schedule your delivery</MudText>
+            </div>
+        </div>
+    </MudItem>
+
+    <MudItem xs="12" md="8">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent>
+                <EditForm Model="@_booking" OnValidSubmit="@HandleSubmit">
+                    <DataAnnotationsValidator />
+                    
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                        <div style="background: #eff6ff; padding: 10px; border-radius: 8px;">
+                            <MudIcon Icon="@Icons.Material.Filled.LocationOn" Style="color: #3b82f6; font-size: 24px;" />
+                        </div>
+                        <MudText Typo="Typo.h6" Style="color: #000000; font-weight: 600;">Pickup Information</MudText>
+                    </div>
+                    <MudGrid>
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="_booking.PickupAddress" 
+                                        Label="Pickup Address" 
+                                        Variant="Variant.Outlined" 
+                                        Required="true" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_booking.PickupContactName" 
+                                        Label="Contact Name" 
+                                        Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_booking.PickupContactPhone" 
+                                        Label="Contact Phone" 
+                                        Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudDatePicker @bind-Date="_pickupDate" 
+                                         Label="Pickup Date" 
+                                         Variant="Variant.Outlined" 
+                                         MinDate="@DateTime.Today" />
+                        </MudItem>
+                    </MudGrid>
+
+                    <MudDivider Class="my-4" />
+
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                        <div style="background: #eff6ff; padding: 10px; border-radius: 8px;">
+                            <MudIcon Icon="@Icons.Material.Filled.Flag" Style="color: #3b82f6; font-size: 24px;" />
+                        </div>
+                        <MudText Typo="Typo.h6" Style="color: #000000; font-weight: 600;">Delivery Information</MudText>
+                    </div>
+                    <MudGrid>
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="_booking.DeliveryAddress" 
+                                        Label="Delivery Address" 
+                                        Variant="Variant.Outlined" 
+                                        Required="true" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_booking.DeliveryContactName" 
+                                        Label="Contact Name" 
+                                        Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_booking.DeliveryContactPhone" 
+                                        Label="Contact Phone" 
+                                        Variant="Variant.Outlined" />
+                        </MudItem>
+                    </MudGrid>
+
+                    <MudDivider Class="my-4" />
+
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                        <div style="background: #eff6ff; padding: 10px; border-radius: 8px;">
+                            <MudIcon Icon="@Icons.Material.Filled.Inventory" Style="color: #3b82f6; font-size: 24px;" />
+                        </div>
+                        <MudText Typo="Typo.h6" Style="color: #000000; font-weight: 600;">Cargo Details</MudText>
+                    </div>
+                    <MudGrid>
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="_booking.CargoDescription" 
+                                        Label="Cargo Description" 
+                                        Variant="Variant.Outlined" 
+                                        Lines="3"
+                                        Required="true" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudNumericField @bind-Value="_booking.Weight" 
+                                           Label="Weight (kg)" 
+                                           Variant="Variant.Outlined" 
+                                           Min="0.1"
+                                           Required="true" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_booking.Dimensions" 
+                                        Label="Dimensions (LxWxH cm)" 
+                                        Variant="Variant.Outlined" 
+                                        Placeholder="e.g., 50x40x30" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudSelect @bind-Value="_booking.CargoType" 
+                                     Label="Cargo Type" 
+                                     Variant="Variant.Outlined" 
+                                     Required="true">
+                                @foreach (CargoType type in Enum.GetValues(typeof(CargoType)))
+                                {
+                                    <MudSelectItem Value="@type">@type</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudSelect @bind-Value="_booking.PaymentMethod" 
+                                     Label="Payment Method" 
+                                     Variant="Variant.Outlined">
+                                @foreach (PaymentMethod method in Enum.GetValues(typeof(PaymentMethod)))
+                                {
+                                    <MudSelectItem Value="@method">@method</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudSwitch @bind-Checked="_booking.IsFragile" 
+                                     Label="Fragile Item" 
+                                     Color="Color.Primary" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6">
+                            <MudSwitch @bind-Checked="_booking.RequiresRefrigeration" 
+                                     Label="Requires Refrigeration" 
+                                     Color="Color.Primary" />
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="_booking.SpecialInstructions" 
+                                        Label="Special Instructions" 
+                                        Variant="Variant.Outlined" 
+                                        Lines="2" />
+                        </MudItem>
+                    </MudGrid>
+
+                    <MudDivider Class="my-4" />
+
+                    <MudButton Variant="Variant.Filled" 
+                             Color="Color.Primary" 
+                             ButtonType="ButtonType.Submit"
+                             FullWidth="true"
+                             Size="Size.Large"
+                             StartIcon="@Icons.Material.Filled.CheckCircle"
+                             Style="border-radius: 8px; text-transform: none; font-weight: 600; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);">
+                        Create Booking
+                    </MudButton>
+                </EditForm>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0; position: sticky; top: 20px;">
+            <MudCardHeader Style="background: white; border-bottom: 1px solid #e2e8f0;">
+                <CardHeaderContent>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="background: #eff6ff; padding: 8px; border-radius: 8px;">
+                            <MudIcon Icon="@Icons.Material.Filled.Calculate" Style="color: #3b82f6; font-size: 20px;" />
+                        </div>
+                        <MudText Typo="Typo.h6" Style="color: #000000; font-weight: 600;">Price Estimate</MudText>
+                    </div>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                @if (_estimatedPrice > 0)
+                {
+                    <div style="text-align: center; padding: 24px; background: #eff6ff; border-radius: 12px; margin-bottom: 16px; border: 2px solid #3b82f6;">
+                        <MudText Typo="Typo.body2" Style="color: #6b7280; font-weight: 500; margin-bottom: 8px;">Estimated Cost</MudText>
+                        <MudText Typo="Typo.h3" Style="color: #3b82f6; font-weight: 800;">
+                            KES @((_estimatedPrice * 150).ToString("N0"))
+                        </MudText>
+                    </div>
+                    <MudDivider Class="my-2" />
+                    <div class="d-flex justify-space-between my-2">
+                        <MudText Style="color: #6b7280;">Distance:</MudText>
+                        <MudText Style="color: #000000; font-weight: 600;">@_estimatedDistance km</MudText>
+                    </div>
+                    <div class="d-flex justify-space-between my-2">
+                        <MudText Style="color: #6b7280;">Weight:</MudText>
+                        <MudText Style="color: #000000; font-weight: 600;">@_booking.Weight kg</MudText>
+                    </div>
+                    <div class="d-flex justify-space-between my-2">
+                        <MudText Style="color: #6b7280;">Cargo Type:</MudText>
+                        <MudText Style="color: #000000; font-weight: 600;">@_booking.CargoType</MudText>
+                    </div>
+                }
+                else
+                {
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <MudIcon Icon="@Icons.Material.Filled.Calculate" Style="color: #d1d5db; font-size: 48px; margin-bottom: 16px;" />
+                        <MudText Typo="Typo.body2" Style="color: #6b7280;">
+                            Fill in the details to see price estimate
+                        </MudText>
+                    </div>
+                }
+                
+                <MudButton Variant="Variant.Outlined" 
+                         Color="Color.Primary" 
+                         FullWidth="true" 
+                         Class="mt-4"
+                         OnClick="@CalculatePrice"
+                         Disabled="@(!CanCalculatePrice())">
+                    Calculate Price
+                </MudButton>
+            </MudCardContent>
+        </MudCard>
+
+        <MudCard Elevation="2" Class="mt-4">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">Need Help?</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudText Typo="Typo.body2" Class="mb-2">
+                    Contact our support team for assistance with your booking.
+                </MudText>
+                <MudButton Variant="Variant.Text" 
+                         Color="Color.Primary" 
+                         StartIcon="@Icons.Material.Filled.Phone">
+                    Call Support
+                </MudButton>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private Booking _booking = new();
+    private DateTime? _pickupDate = DateTime.Today.AddDays(1);
+    private bool _isSubmitting = false;
+    private decimal _estimatedPrice = 0;
+    private decimal _estimatedDistance = 25; // Default estimate
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        _booking.CustomerId = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
+        
+        // Set default coordinates (would normally use geolocation)
+        _booking.PickupLatitude = 40.7128;
+        _booking.PickupLongitude = -74.0060;
+        _booking.DeliveryLatitude = 40.7589;
+        _booking.DeliveryLongitude = -73.9851;
+    }
+
+    private bool CanCalculatePrice()
+    {
+        return !string.IsNullOrWhiteSpace(_booking.PickupAddress) &&
+               !string.IsNullOrWhiteSpace(_booking.DeliveryAddress) &&
+               _booking.Weight > 0;
+    }
+
+    private async Task CalculatePrice()
+    {
+        _estimatedPrice = await BookingService.CalculatePriceAsync(
+            (double)_estimatedDistance, 
+            _booking.Weight, 
+            _booking.CargoType);
+        _booking.EstimatedPrice = _estimatedPrice;
+        _booking.Distance = _estimatedDistance;
+    }
+
+    private async Task HandleSubmit()
+    {
+        _isSubmitting = true;
+        
+        try
+        {
+            if (_pickupDate.HasValue)
+            {
+                _booking.PickupDateTime = _pickupDate.Value;
+            }
+
+            if (_estimatedPrice == 0)
+            {
+                await CalculatePrice();
+            }
+
+            var createdBooking = await BookingService.CreateBookingAsync(_booking);
+            
+            ToastService.ShowSuccess($"Booking created successfully! Booking #: {createdBooking.BookingNumber}");
+            NavigationManager.NavigateTo($"/booking/{createdBooking.Id}");
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"Error creating booking: {ex.Message}");
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+}

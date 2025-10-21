@@ -1,0 +1,57 @@
+@page "/reviews"
+
+<PageTitle>Reviews & Ratings - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">Reviews & Ratings</MudText>
+        <MudText Typo="Typo.body2" Style="color: #6b7280;">Customer feedback and ratings</MudText>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0; text-align: center;">
+            <MudCardContent Class="pa-6">
+                <MudText Typo="Typo.h2" Style="font-weight: 700; color: #f59e0b;">4.8</MudText>
+                <MudRating ReadOnly="true" SelectedValue="5" />
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Based on 156 reviews</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" md="8">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent>
+                @foreach (var review in _reviews)
+                {
+                    <div style="padding: 16px 0; border-bottom: 1px solid #f3f4f6;">
+                        <div class="d-flex justify-space-between mb-2">
+                            <div>
+                                <MudText Typo="Typo.body1" Style="font-weight: 600;">@review.CustomerName</MudText>
+                                <MudRating ReadOnly="true" SelectedValue="@review.Rating" Size="Size.Small" />
+                            </div>
+                            <MudText Typo="Typo.caption" Style="color: #6b7280;">@review.Date.ToString("MMM dd")</MudText>
+                        </div>
+                        <MudText Typo="Typo.body2" Style="color: #6b7280;">@review.Comment</MudText>
+                    </div>
+                }
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<Review> _reviews = new()
+    {
+        new Review { CustomerName = "John Kamau", Rating = 5, Comment = "Excellent service! Driver was very professional.", Date = DateTime.Now.AddDays(-1) },
+        new Review { CustomerName = "Mary Wanjiru", Rating = 4, Comment = "Good delivery, arrived on time.", Date = DateTime.Now.AddDays(-3) },
+        new Review { CustomerName = "Peter Mwangi", Rating = 5, Comment = "Very satisfied with the service!", Date = DateTime.Now.AddDays(-5) },
+    };
+
+    private class Review
+    {
+        public string CustomerName { get; set; }
+        public int Rating { get; set; }
+        public string Comment { get; set; }
+        public DateTime Date { get; set; }
+    }
+}

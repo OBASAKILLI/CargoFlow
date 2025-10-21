@@ -1,0 +1,85 @@
+@using CargoFlow.Models
+
+@if (Bookings.Any())
+{
+    <MudTable Items="@Bookings" Hover="true" Striped="true" Breakpoint="Breakpoint.Sm">
+        <HeaderContent>
+            <MudTh>Booking #</MudTh>
+            <MudTh>Pickup</MudTh>
+            <MudTh>Delivery</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Date</MudTh>
+            <MudTh>Price</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Booking #">
+                <MudText Typo="Typo.body2" Style="font-weight: 600;">@context.BookingNumber</MudText>
+            </MudTd>
+            <MudTd DataLabel="Pickup">
+                <MudText Typo="Typo.body2">@TruncateAddress(context.PickupAddress)</MudText>
+            </MudTd>
+            <MudTd DataLabel="Delivery">
+                <MudText Typo="Typo.body2">@TruncateAddress(context.DeliveryAddress)</MudText>
+            </MudTd>
+            <MudTd DataLabel="Status">
+                <MudChip Size="Size.Small" Color="@GetStatusColor(context.Status)">
+                    @context.Status
+                </MudChip>
+            </MudTd>
+            <MudTd DataLabel="Date">
+                <MudText Typo="Typo.body2">@context.CreatedAt.ToString("MMM dd, yyyy")</MudText>
+            </MudTd>
+            <MudTd DataLabel="Price">
+                <MudText Typo="Typo.body2" Style="font-weight: 600;">
+                    $@context.EstimatedPrice.ToString("F2")
+                </MudText>
+            </MudTd>
+            <MudTd DataLabel="Actions">
+                <MudIconButton Icon="@Icons.Material.Filled.Visibility" 
+                             Size="Size.Small" 
+                             Color="Color.Primary"
+                             OnClick="@(() => OnViewDetails.InvokeAsync(context.Id))" />
+                <MudIconButton Icon="@Icons.Material.Filled.LocationOn" 
+                             Size="Size.Small" 
+                             Color="Color.Info"
+                             Href="@($"/track/{context.BookingNumber}")" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+}
+else
+{
+    <div class="text-center py-8">
+        <MudIcon Icon="@Icons.Material.Filled.Inbox" Size="Size.Large" Color="Color.Secondary" />
+        <MudText Typo="Typo.h6" Class="mt-4">No bookings found</MudText>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public List<Booking> Bookings { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<int> OnViewDetails { get; set; }
+
+    private string TruncateAddress(string address)
+    {
+        if (string.IsNullOrEmpty(address)) return "";
+        return address.Length > 30 ? address.Substring(0, 30) + "..." : address;
+    }
+
+    private Color GetStatusColor(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => Color.Default,
+            BookingStatus.Accepted => Color.Info,
+            BookingStatus.PickedUp => Color.Primary,
+            BookingStatus.InTransit => Color.Primary,
+            BookingStatus.Delivered => Color.Success,
+            BookingStatus.Cancelled => Color.Error,
+            _ => Color.Default
+        };
+    }
+}

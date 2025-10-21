@@ -1,0 +1,151 @@
+@page "/payments/mpesa"
+
+<PageTitle>M-Pesa Payment - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <div>
+            <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000; margin-bottom: 4px;">M-Pesa Payment</MudText>
+            <MudText Typo="Typo.body2" Style="color: #6b7280;">Pay securely using M-Pesa mobile money</MudText>
+        </div>
+    </MudItem>
+
+    <MudItem xs="12" md="8">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-6">
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <div style="background: #10b981; width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+                        <MudIcon Icon="@Icons.Material.Filled.PhoneAndroid" Style="color: white; font-size: 40px;" />
+                    </div>
+                    <MudText Typo="Typo.h5" Style="font-weight: 700; color: #000000; margin-bottom: 8px;">Lipa Na M-Pesa</MudText>
+                    <MudText Typo="Typo.body2" Style="color: #6b7280;">Enter your M-Pesa number to receive payment prompt</MudText>
+                </div>
+
+                <MudGrid>
+                    <MudItem xs="12">
+                        <MudTextField @bind-Value="_phoneNumber" 
+                                    Label="M-Pesa Phone Number" 
+                                    Variant="Variant.Outlined"
+                                    Placeholder="254712345678"
+                                    Adornment="Adornment.Start"
+                                    AdornmentIcon="@Icons.Material.Filled.Phone" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudNumericField @bind-Value="_amount" 
+                                       Label="Amount (KES)" 
+                                       Variant="Variant.Outlined"
+                                       Min="1"
+                                       Adornment="Adornment.Start"
+                                       AdornmentText="KES" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudTextField @bind-Value="_reference" 
+                                    Label="Reference (Optional)" 
+                                    Variant="Variant.Outlined"
+                                    Placeholder="Booking Number" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudButton Variant="Variant.Filled" 
+                                 Color="Color.Success" 
+                                 FullWidth="true"
+                                 Size="Size.Large"
+                                 StartIcon="@Icons.Material.Filled.Send"
+                                 Style="border-radius: 8px; text-transform: none; font-weight: 600;"
+                                 OnClick="InitiatePayment">
+                            Send Payment Request
+                        </MudButton>
+                    </MudItem>
+                </MudGrid>
+
+                <MudDivider Class="my-4" />
+
+                <MudAlert Severity="Severity.Info" Dense="true">
+                    <strong>How it works:</strong><br/>
+                    1. Enter your M-Pesa registered phone number<br/>
+                    2. Click "Send Payment Request"<br/>
+                    3. Check your phone for M-Pesa prompt<br/>
+                    4. Enter your M-Pesa PIN to complete payment
+                </MudAlert>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardHeader Style="background: #f9fafb; border-bottom: 1px solid #e2e8f0;">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 600; color: #000000;">Recent M-Pesa Payments</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                @foreach (var payment in _recentPayments)
+                {
+                    <div style="padding: 12px 0; border-bottom: 1px solid #f3f4f6;">
+                        <div class="d-flex justify-space-between align-center mb-1">
+                            <MudText Typo="Typo.body2" Style="font-weight: 600; color: #000000;">@payment.Reference</MudText>
+                            <MudChip Size="Size.Small" Color="@payment.StatusColor">@payment.Status</MudChip>
+                        </div>
+                        <div class="d-flex justify-space-between align-center">
+                            <MudText Typo="Typo.caption" Style="color: #6b7280;">@payment.Phone</MudText>
+                            <MudText Typo="Typo.body2" Style="font-weight: 600; color: #10b981;">KES @payment.Amount.ToString("N0")</MudText>
+                        </div>
+                        <MudText Typo="Typo.caption" Style="color: #6b7280;">@payment.Date.ToString("MMM dd, HH:mm")</MudText>
+                    </div>
+                }
+            </MudCardContent>
+        </MudCard>
+
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 16px;">
+            <MudCardContent>
+                <MudText Typo="Typo.subtitle2" Style="font-weight: 600; color: #000000; margin-bottom: 12px;">Supported Networks</MudText>
+                <div class="d-flex align-center mb-2">
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" Color="Color.Success" Style="margin-right: 8px;" />
+                    <MudText Typo="Typo.body2">Safaricom M-Pesa</MudText>
+                </div>
+                <div class="d-flex align-center mb-2">
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" Color="Color.Success" Style="margin-right: 8px;" />
+                    <MudText Typo="Typo.body2">Airtel Money</MudText>
+                </div>
+                <div class="d-flex align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" Color="Color.Success" Style="margin-right: 8px;" />
+                    <MudText Typo="Typo.body2">T-Kash</MudText>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private string _phoneNumber = "254712345678";
+    private decimal _amount = 5000;
+    private string _reference = "";
+
+    private List<MpesaPayment> _recentPayments = new();
+
+    protected override void OnInitialized()
+    {
+        _recentPayments = new List<MpesaPayment>
+        {
+            new MpesaPayment { Reference = "CF20241021001", Phone = "+254 712 345 678", Amount = 12750, Status = "Completed", StatusColor = Color.Success, Date = DateTime.Now.AddHours(-2) },
+            new MpesaPayment { Reference = "CF20241021002", Phone = "+254 723 456 789", Amount = 9750, Status = "Completed", StatusColor = Color.Success, Date = DateTime.Now.AddHours(-5) },
+            new MpesaPayment { Reference = "CF20241021004", Phone = "+254 712 345 678", Amount = 14250, Status = "Pending", StatusColor = Color.Warning, Date = DateTime.Now.AddMinutes(-15) },
+            new MpesaPayment { Reference = "CF20241021005", Phone = "+254 734 567 890", Amount = 4200, Status = "Failed", StatusColor = Color.Error, Date = DateTime.Now.AddMinutes(-30) },
+        };
+    }
+
+    private void InitiatePayment()
+    {
+        // TODO: Implement M-Pesa STK Push
+        // For now, just show success message
+    }
+
+    private class MpesaPayment
+    {
+        public string Reference { get; set; }
+        public string Phone { get; set; }
+        public decimal Amount { get; set; }
+        public string Status { get; set; }
+        public Color StatusColor { get; set; }
+        public DateTime Date { get; set; }
+    }
+}

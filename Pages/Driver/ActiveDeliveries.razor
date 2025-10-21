@@ -1,0 +1,192 @@
+@page "/active-deliveries"
+@inject IBookingService BookingService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IToastService ToastService
+
+<PageTitle>Active Deliveries - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-4">
+        <div style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border-radius: 16px; color: white; box-shadow: 0 8px 24px rgba(17, 153, 142, 0.3);">
+            <MudText Typo="Typo.h3" Style="font-weight: 800; margin-bottom: 8px;">🚚 Active Deliveries</MudText>
+            <MudText Typo="Typo.h6" Style="font-weight: 400; opacity: 0.9;">Manage Your Current Deliveries</MudText>
+        </div>
+    </MudItem>
+
+    @if (_activeBookings.Any())
+    {
+        @foreach (var booking in _activeBookings)
+        {
+            <MudItem xs="12">
+                <MudCard Elevation="2">
+                    <MudCardHeader Style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <CardHeaderContent>
+                            <MudText Typo="Typo.h6" Style="color: white;">Booking #@booking.BookingNumber</MudText>
+                            <MudChip Size="Size.Small" Style="background: rgba(255,255,255,0.2); color: white;">
+                                @booking.Status
+                            </MudChip>
+                        </CardHeaderContent>
+                    </MudCardHeader>
+                    <MudCardContent>
+                        <MudGrid>
+                            <MudItem xs="12" md="6">
+                                <MudText Typo="Typo.h6" Class="mb-3">Pickup Details</MudText>
+                                <MudText Typo="Typo.body2">
+                                    <strong>Address:</strong> @booking.PickupAddress
+                                </MudText>
+                                <MudText Typo="Typo.body2">
+                                    <strong>Contact:</strong> @booking.PickupContactName
+                                </MudText>
+                                <MudText Typo="Typo.body2">
+                                    <strong>Phone:</strong> @booking.PickupContactPhone
+                                </MudText>
+                            </MudItem>
+                            <MudItem xs="12" md="6">
+                                <MudText Typo="Typo.h6" Class="mb-3">Delivery Details</MudText>
+                                <MudText Typo="Typo.body2">
+                                    <strong>Address:</strong> @booking.DeliveryAddress
+                                </MudText>
+                                <MudText Typo="Typo.body2">
+                                    <strong>Contact:</strong> @booking.DeliveryContactName
+                                </MudText>
+                                <MudText Typo="Typo.body2">
+                                    <strong>Phone:</strong> @booking.DeliveryContactPhone
+                                </MudText>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudDivider Class="my-3" />
+                            </MudItem>
+                            <MudItem xs="12" md="4">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Cargo</MudText>
+                                <MudText>@booking.CargoDescription</MudText>
+                                <MudText Typo="Typo.body2">@booking.Weight kg - @booking.CargoType</MudText>
+                            </MudItem>
+                            <MudItem xs="12" md="4">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Distance</MudText>
+                                <MudText Typo="Typo.h6">@booking.Distance km</MudText>
+                            </MudItem>
+                            <MudItem xs="12" md="4">
+                                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Earnings</MudText>
+                                <MudText Typo="Typo.h6" Color="Color.Success">$@booking.EstimatedPrice.ToString("F2")</MudText>
+                            </MudItem>
+                            @if (!string.IsNullOrEmpty(booking.SpecialInstructions))
+                            {
+                                <MudItem xs="12">
+                                    <MudAlert Severity="Severity.Info">
+                                        <strong>Special Instructions:</strong> @booking.SpecialInstructions
+                                    </MudAlert>
+                                </MudItem>
+                            }
+                        </MudGrid>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButtonGroup Variant="Variant.Outlined" Color="Color.Primary">
+                            @if (booking.Status == BookingStatus.Accepted)
+                            {
+                                <MudButton OnClick="@(() => UpdateStatus(booking.Id, BookingStatus.DriverEnRoute))">
+                                    En Route to Pickup
+                                </MudButton>
+                            }
+                            @if (booking.Status == BookingStatus.DriverEnRoute)
+                            {
+                                <MudButton OnClick="@(() => UpdateStatus(booking.Id, BookingStatus.Arrived))">
+                                    Arrived at Pickup
+                                </MudButton>
+                            }
+                            @if (booking.Status == BookingStatus.Arrived)
+                            {
+                                <MudButton OnClick="@(() => UpdateStatus(booking.Id, BookingStatus.PickedUp))">
+                                    Cargo Picked Up
+                                </MudButton>
+                            }
+                            @if (booking.Status == BookingStatus.PickedUp)
+                            {
+                                <MudButton OnClick="@(() => UpdateStatus(booking.Id, BookingStatus.InTransit))">
+                                    In Transit
+                                </MudButton>
+                            }
+                            @if (booking.Status == BookingStatus.InTransit)
+                            {
+                                <MudButton OnClick="@(() => UpdateStatus(booking.Id, BookingStatus.Delivered))">
+                                    Mark as Delivered
+                                </MudButton>
+                            }
+                        </MudButtonGroup>
+                        <MudSpacer />
+                        <MudButton Variant="Variant.Text" 
+                                 Color="Color.Primary"
+                                 StartIcon="@Icons.Material.Filled.Phone">
+                            Call Customer
+                        </MudButton>
+                        <MudButton Variant="Variant.Text" 
+                                 Color="Color.Primary"
+                                 StartIcon="@Icons.Material.Filled.Navigation">
+                            Navigate
+                        </MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        }
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudCard Elevation="2">
+                <MudCardContent>
+                    <div class="text-center py-8">
+                        <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Large" Color="Color.Secondary" />
+                        <MudText Typo="Typo.h6" Class="mt-4">No active deliveries</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Accept a job to start earning
+                        </MudText>
+                        <MudButton Variant="Variant.Filled" 
+                                 Color="Color.Primary" 
+                                 Class="mt-4"
+                                 Href="/available-jobs">
+                            View Available Jobs
+                        </MudButton>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    private List<Booking> _activeBookings = new();
+    private string _driverId = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load all active bookings for demo (no authentication)
+        await LoadActiveBookings();
+    }
+
+    private async Task LoadActiveBookings()
+    {
+        // Get all active bookings (for demo purposes without authentication)
+        var allBookings = await BookingService.GetUserBookingsAsync("", UserRole.Driver);
+        _activeBookings = allBookings.Where(b => 
+            b.Status == BookingStatus.Accepted ||
+            b.Status == BookingStatus.DriverEnRoute ||
+            b.Status == BookingStatus.Arrived ||
+            b.Status == BookingStatus.PickedUp ||
+            b.Status == BookingStatus.InTransit
+        ).ToList();
+    }
+
+    private async Task UpdateStatus(int bookingId, BookingStatus newStatus)
+    {
+        var success = await BookingService.UpdateBookingStatusAsync(bookingId, newStatus);
+        
+        if (success)
+        {
+            ToastService.ShowSuccess($"Status updated to {newStatus}");
+            await LoadActiveBookings();
+        }
+        else
+        {
+            ToastService.ShowError("Failed to update status");
+        }
+    }
+}

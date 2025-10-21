@@ -1,0 +1,247 @@
+@page "/admin/dashboard"
+@using CargoFlow.Data
+@using Microsoft.EntityFrameworkCore
+@inject IBookingService BookingService
+@inject ApplicationDbContext DbContext
+
+<PageTitle>Admin Dashboard - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudText Typo="Typo.h4" Class="mb-4">Admin Dashboard</MudText>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="2" Style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <MudCardContent>
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.body2">Total Users</MudText>
+                        <MudText Typo="Typo.h4">@_totalUsers</MudText>
+                    </div>
+                    <MudIcon Icon="@Icons.Material.Filled.People" Size="Size.Large" />
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="2" Style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white;">
+            <MudCardContent>
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.body2">Active Drivers</MudText>
+                        <MudText Typo="Typo.h4">@_activeDrivers</MudText>
+                    </div>
+                    <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Size="Size.Large" />
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="2" Style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+            <MudCardContent>
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.body2">Total Bookings</MudText>
+                        <MudText Typo="Typo.h4">@_stats.TotalBookings</MudText>
+                    </div>
+                    <MudIcon Icon="@Icons.Material.Filled.Assignment" Size="Size.Large" />
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="2" Style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">
+            <MudCardContent>
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.body2">Total Revenue</MudText>
+                        <MudText Typo="Typo.h4">${_stats.TotalRevenue:F0}</MudText>
+                    </div>
+                    <MudIcon Icon="@Icons.Material.Filled.AttachMoney" Size="Size.Large" />
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" md="8">
+        <MudCard Elevation="2">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">Recent Bookings</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudTable Items="@_recentBookings" Hover="true" Striped="true" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Booking #</MudTh>
+                        <MudTh>Customer</MudTh>
+                        <MudTh>Driver</MudTh>
+                        <MudTh>Status</MudTh>
+                        <MudTh>Amount</MudTh>
+                        <MudTh>Date</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Booking #">@context.BookingNumber</MudTd>
+                        <MudTd DataLabel="Customer">@context.Customer?.Email</MudTd>
+                        <MudTd DataLabel="Driver">@(context.Driver?.Email ?? "Unassigned")</MudTd>
+                        <MudTd DataLabel="Status">
+                            <MudChip Size="Size.Small" Color="@GetStatusColor(context.Status)">
+                                @context.Status
+                            </MudChip>
+                        </MudTd>
+                        <MudTd DataLabel="Amount">$@context.EstimatedPrice.ToString("F2")</MudTd>
+                        <MudTd DataLabel="Date">@context.CreatedAt.ToString("MMM dd")</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudCard Elevation="2">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">Booking Status Distribution</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudList>
+                    <MudListItem>
+                        <div class="d-flex justify-space-between align-center" style="width: 100%;">
+                            <MudText>Pending</MudText>
+                            <MudChip Size="Size.Small">@_statusCounts.Pending</MudChip>
+                        </div>
+                    </MudListItem>
+                    <MudListItem>
+                        <div class="d-flex justify-space-between align-center" style="width: 100%;">
+                            <MudText>Active</MudText>
+                            <MudChip Size="Size.Small" Color="Color.Primary">@_statusCounts.Active</MudChip>
+                        </div>
+                    </MudListItem>
+                    <MudListItem>
+                        <div class="d-flex justify-space-between align-center" style="width: 100%;">
+                            <MudText>Completed</MudText>
+                            <MudChip Size="Size.Small" Color="Color.Success">@_statusCounts.Completed</MudChip>
+                        </div>
+                    </MudListItem>
+                    <MudListItem>
+                        <div class="d-flex justify-space-between align-center" style="width: 100%;">
+                            <MudText>Cancelled</MudText>
+                            <MudChip Size="Size.Small" Color="Color.Error">@_statusCounts.Cancelled</MudChip>
+                        </div>
+                    </MudListItem>
+                </MudList>
+            </MudCardContent>
+        </MudCard>
+
+        <MudCard Elevation="2" Class="mt-4">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">Quick Actions</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudButton Variant="Variant.Outlined" 
+                         Color="Color.Primary" 
+                         FullWidth="true" 
+                         Class="mb-2"
+                         Href="/admin/users">
+                    Manage Users
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" 
+                         Color="Color.Primary" 
+                         FullWidth="true" 
+                         Class="mb-2"
+                         Href="/admin/bookings">
+                    View All Bookings
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" 
+                         Color="Color.Primary" 
+                         FullWidth="true"
+                         Href="/admin/analytics">
+                    Analytics
+                </MudButton>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private int _totalUsers = 0;
+    private int _activeDrivers = 0;
+    private List<Booking> _recentBookings = new();
+    private BookingStats _stats = new();
+    private StatusCounts _statusCounts = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboardData();
+    }
+
+    private async Task LoadDashboardData()
+    {
+        _totalUsers = await DbContext.Users.CountAsync();
+        _activeDrivers = await DbContext.Users.CountAsync(u => u.Role == UserRole.Driver && u.IsAvailable);
+        
+        _recentBookings = await DbContext.Bookings
+            .Include(b => b.Customer)
+            .Include(b => b.Driver)
+            .OrderByDescending(b => b.CreatedAt)
+            .Take(10)
+            .ToListAsync();
+
+        var statsDict = await BookingService.GetBookingStatisticsAsync();
+        _stats = new BookingStats
+        {
+            TotalBookings = (int)statsDict["TotalBookings"],
+            ActiveBookings = (int)statsDict["ActiveBookings"],
+            CompletedBookings = (int)statsDict["CompletedBookings"],
+            TotalRevenue = (decimal)statsDict["TotalRevenue"]
+        };
+
+        _statusCounts = new StatusCounts
+        {
+            Pending = await DbContext.Bookings.CountAsync(b => b.Status == BookingStatus.Pending),
+            Active = await DbContext.Bookings.CountAsync(b => 
+                b.Status == BookingStatus.Accepted || 
+                b.Status == BookingStatus.PickedUp || 
+                b.Status == BookingStatus.InTransit),
+            Completed = await DbContext.Bookings.CountAsync(b => b.Status == BookingStatus.Delivered),
+            Cancelled = await DbContext.Bookings.CountAsync(b => b.Status == BookingStatus.Cancelled)
+        };
+    }
+
+    private Color GetStatusColor(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => Color.Default,
+            BookingStatus.Accepted => Color.Info,
+            BookingStatus.PickedUp => Color.Primary,
+            BookingStatus.InTransit => Color.Primary,
+            BookingStatus.Delivered => Color.Success,
+            BookingStatus.Cancelled => Color.Error,
+            _ => Color.Default
+        };
+    }
+
+    private class BookingStats
+    {
+        public int TotalBookings { get; set; }
+        public int ActiveBookings { get; set; }
+        public int CompletedBookings { get; set; }
+        public decimal TotalRevenue { get; set; }
+    }
+
+    private class StatusCounts
+    {
+        public int Pending { get; set; }
+        public int Active { get; set; }
+        public int Completed { get; set; }
+        public int Cancelled { get; set; }
+    }
+}

@@ -1,0 +1,62 @@
+@page "/my-bookings"
+@inject IBookingService BookingService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+
+<PageTitle>My Bookings - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-4">
+        <div style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 16px; color: white; box-shadow: 0 8px 24px rgba(79, 172, 254, 0.3);">
+            <MudText Typo="Typo.h3" Style="font-weight: 800; margin-bottom: 8px;">📦 My Bookings</MudText>
+            <MudText Typo="Typo.h6" Style="font-weight: 400; opacity: 0.9;">Track and Manage Your Deliveries</MudText>
+        </div>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudCard Elevation="2">
+            <MudCardContent>
+                <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pa-6">
+                    <MudTabPanel Text="All" Icon="@Icons.Material.Filled.List">
+                        <BookingsList Bookings="@_allBookings" OnViewDetails="@ViewBookingDetails" />
+                    </MudTabPanel>
+                    <MudTabPanel Text="Active" Icon="@Icons.Material.Filled.LocalShipping">
+                        <BookingsList Bookings="@_activeBookings" OnViewDetails="@ViewBookingDetails" />
+                    </MudTabPanel>
+                    <MudTabPanel Text="Completed" Icon="@Icons.Material.Filled.CheckCircle">
+                        <BookingsList Bookings="@_completedBookings" OnViewDetails="@ViewBookingDetails" />
+                    </MudTabPanel>
+                    <MudTabPanel Text="Cancelled" Icon="@Icons.Material.Filled.Cancel">
+                        <BookingsList Bookings="@_cancelledBookings" OnViewDetails="@ViewBookingDetails" />
+                    </MudTabPanel>
+                </MudTabs>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<Booking> _allBookings = new();
+    private List<Booking> _activeBookings = new();
+    private List<Booking> _completedBookings = new();
+    private List<Booking> _cancelledBookings = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load all bookings for demo (no authentication)
+        _allBookings = await BookingService.GetUserBookingsAsync("", UserRole.Customer);
+        
+        _activeBookings = _allBookings.Where(b => 
+            b.Status != BookingStatus.Delivered && 
+            b.Status != BookingStatus.Cancelled &&
+            b.Status != BookingStatus.Failed).ToList();
+            
+        _completedBookings = _allBookings.Where(b => b.Status == BookingStatus.Delivered).ToList();
+        _cancelledBookings = _allBookings.Where(b => b.Status == BookingStatus.Cancelled || b.Status == BookingStatus.Failed).ToList();
+    }
+
+    private void ViewBookingDetails(int bookingId)
+    {
+        NavigationManager.NavigateTo($"/booking/{bookingId}");
+    }
+}

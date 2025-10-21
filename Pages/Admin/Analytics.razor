@@ -1,0 +1,423 @@
+@page "/admin/analytics"
+@using CargoFlow.Data
+@using Microsoft.EntityFrameworkCore
+@inject IBookingService BookingService
+@inject ApplicationDbContext DbContext
+
+<PageTitle>Analytics - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12">
+        <div style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; color: white; box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);">
+            <MudText Typo="Typo.h3" Style="font-weight: 800; margin-bottom: 8px;">📊 Platform Analytics</MudText>
+            <MudText Typo="Typo.h6" Style="font-weight: 400; opacity: 0.9;">Comprehensive Business Insights</MudText>
+        </div>
+    </MudItem>
+
+    <!-- Key Metrics Row -->
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="4" Class="stat-card" Style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <MudCardContent>
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.body2" Style="color: #ffffff !important; opacity: 1; font-weight: 600; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">Total Revenue</MudText>
+                        <MudText Typo="Typo.h3" Style="color: #ffffff !important; font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">KES @((_analytics.TotalRevenue * 150).ToString("N0"))</MudText>
+                        <MudText Typo="Typo.body2" Style="color: #ffffff !important; opacity: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">+12.5% from last month</MudText>
+                    </div>
+                    <div class="icon-bounce" style="background: rgba(255,255,255,0.2); padding: 16px; border-radius: 12px;">
+                        <MudIcon Icon="@Icons.Material.Filled.AttachMoney" Size="Size.Large" Style="color: white;" />
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="4" Class="stat-card" Style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white;">
+            <MudCardContent>
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.body2" Style="opacity: 0.9; font-weight: 600;">Total Bookings</MudText>
+                        <MudText Typo="Typo.h3" Style="font-weight: 800;">@_analytics.TotalBookings</MudText>
+                        <MudText Typo="Typo.body2" Style="opacity: 0.8;">@_analytics.CompletionRate% completion</MudText>
+                    </div>
+                    <div class="icon-bounce" style="background: rgba(255,255,255,0.2); padding: 16px; border-radius: 12px;">
+                        <MudIcon Icon="@Icons.Material.Filled.Assignment" Size="Size.Large" />
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="4" Class="stat-card" Style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+            <MudCardContent>
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.body2" Style="opacity: 0.9; font-weight: 600;">Active Users</MudText>
+                        <MudText Typo="Typo.h3" Style="font-weight: 800;">@_analytics.ActiveUsers</MudText>
+                        <MudText Typo="Typo.body2" Style="opacity: 0.8;">@_analytics.ActiveDrivers drivers online</MudText>
+                    </div>
+                    <div class="icon-bounce" style="background: rgba(255,255,255,0.2); padding: 16px; border-radius: 12px;">
+                        <MudIcon Icon="@Icons.Material.Filled.People" Size="Size.Large" />
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="4" Class="stat-card" Style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">
+            <MudCardContent>
+                <div class="d-flex justify-space-between align-center">
+                    <div>
+                        <MudText Typo="Typo.body2" Style="opacity: 0.9; font-weight: 600;">Avg. Delivery Time</MudText>
+                        <MudText Typo="Typo.h3" Style="font-weight: 800;">@_analytics.AvgDeliveryTime</MudText>
+                        <MudText Typo="Typo.body2" Style="opacity: 0.8;">-8min from last week</MudText>
+                    </div>
+                    <div class="icon-bounce" style="background: rgba(255,255,255,0.2); padding: 16px; border-radius: 12px;">
+                        <MudIcon Icon="@Icons.Material.Filled.Timer" Size="Size.Large" />
+                    </div>
+                </div>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Booking Status Distribution -->
+    <MudItem xs="12" md="6">
+        <MudCard Elevation="2">
+            <MudCardHeader Style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 700;">📈 Booking Status Distribution</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudList>
+                    <MudListItem>
+                        <div class="d-flex justify-space-between align-center" style="width: 100%;">
+                            <div class="d-flex align-center">
+                                <span class="status-indicator status-pending"></span>
+                                <MudText>Pending / Searching</MudText>
+                            </div>
+                            <div class="d-flex align-center">
+                                <MudProgressLinear Color="Color.Warning" Value="@GetPercentage(_statusDistribution.Pending)" Style="width: 100px; margin-right: 12px;" />
+                                <MudChip Size="Size.Small" Color="Color.Warning">@_statusDistribution.Pending</MudChip>
+                            </div>
+                        </div>
+                    </MudListItem>
+                    <MudListItem>
+                        <div class="d-flex justify-space-between align-center" style="width: 100%;">
+                            <div class="d-flex align-center">
+                                <span class="status-indicator status-active"></span>
+                                <MudText>Active (Accepted/In Transit)</MudText>
+                            </div>
+                            <div class="d-flex align-center">
+                                <MudProgressLinear Color="Color.Primary" Value="@GetPercentage(_statusDistribution.Active)" Style="width: 100px; margin-right: 12px;" />
+                                <MudChip Size="Size.Small" Color="Color.Primary">@_statusDistribution.Active</MudChip>
+                            </div>
+                        </div>
+                    </MudListItem>
+                    <MudListItem>
+                        <div class="d-flex justify-space-between align-center" style="width: 100%;">
+                            <div class="d-flex align-center">
+                                <span class="status-indicator status-completed"></span>
+                                <MudText>Completed</MudText>
+                            </div>
+                            <div class="d-flex align-center">
+                                <MudProgressLinear Color="Color.Success" Value="@GetPercentage(_statusDistribution.Completed)" Style="width: 100px; margin-right: 12px;" />
+                                <MudChip Size="Size.Small" Color="Color.Success">@_statusDistribution.Completed</MudChip>
+                            </div>
+                        </div>
+                    </MudListItem>
+                    <MudListItem>
+                        <div class="d-flex justify-space-between align-center" style="width: 100%;">
+                            <div class="d-flex align-center">
+                                <MudIcon Icon="@Icons.Material.Filled.Cancel" Color="Color.Error" Size="Size.Small" Style="margin-right: 8px;" />
+                                <MudText>Cancelled / Failed</MudText>
+                            </div>
+                            <div class="d-flex align-center">
+                                <MudProgressLinear Color="Color.Error" Value="@GetPercentage(_statusDistribution.Cancelled)" Style="width: 100px; margin-right: 12px;" />
+                                <MudChip Size="Size.Small" Color="Color.Error">@_statusDistribution.Cancelled</MudChip>
+                            </div>
+                        </div>
+                    </MudListItem>
+                </MudList>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Cargo Type Distribution -->
+    <MudItem xs="12" md="6">
+        <MudCard Elevation="2">
+            <MudCardHeader Style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 700;">📦 Popular Cargo Types</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudList>
+                    @foreach (var cargo in _cargoTypeStats.OrderByDescending(c => c.Value).Take(5))
+                    {
+                        <MudListItem>
+                            <div class="d-flex justify-space-between align-center" style="width: 100%;">
+                                <MudText>@cargo.Key</MudText>
+                                <div class="d-flex align-center">
+                                    <MudProgressLinear Color="Color.Primary" Value="@GetCargoPercentage(cargo.Value)" Style="width: 100px; margin-right: 12px;" />
+                                    <MudChip Size="Size.Small">@cargo.Value bookings</MudChip>
+                                </div>
+                            </div>
+                        </MudListItem>
+                    }
+                </MudList>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Revenue Breakdown -->
+    <MudItem xs="12" md="6">
+        <MudCard Elevation="2">
+            <MudCardHeader Style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 700;">💰 Revenue Breakdown</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudSimpleTable Dense="true" Hover="true">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th style="text-align: right;">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Total Revenue</strong></td>
+                            <td style="text-align: right;"><MudText Color="Color.Success" Style="font-weight: 700;">KES @((_analytics.TotalRevenue * 150).ToString("N0"))</MudText></td>
+                        </tr>
+                        <tr>
+                            <td>Average Booking Value</td>
+                            <td style="text-align: right;"><strong>KES @((_analytics.AvgBookingValue * 150).ToString("N0"))</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Highest Booking</td>
+                            <td style="text-align: right;"><strong>KES @((_analytics.HighestBooking * 150).ToString("N0"))</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Lowest Booking</td>
+                            <td style="text-align: right;"><strong>KES @((_analytics.LowestBooking * 150).ToString("N0"))</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Completed Payments</td>
+                            <td style="text-align: right;"><strong>@_analytics.CompletedPayments</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Pending Payments</td>
+                            <td style="text-align: right;">@_analytics.PendingPayments</td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Driver Performance -->
+    <MudItem xs="12" md="6">
+        <MudCard Elevation="2">
+            <MudCardHeader Style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 700;">🚚 Driver Performance</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudSimpleTable Dense="true" Hover="true">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th style="text-align: right;">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Total Drivers</strong></td>
+                            <td style="text-align: right;"><MudText Color="Color.Primary" Style="font-weight: 700;">@_analytics.TotalDrivers</MudText></td>
+                        </tr>
+                        <tr>
+                            <td>Active Drivers</td>
+                            <td style="text-align: right;">@_analytics.ActiveDrivers</td>
+                        </tr>
+                        <tr>
+                            <td>Average Rating</td>
+                            <td style="text-align: right;">
+                                <div class="d-flex align-center justify-end">
+                                    <MudRating ReadOnly="true" SelectedValue="@((int)_analytics.AvgDriverRating)" Size="Size.Small" />
+                                    <MudText Class="ml-2">@_analytics.AvgDriverRating.ToString("F1")</MudText>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Total Deliveries</td>
+                            <td style="text-align: right;">@_analytics.TotalDeliveries</td>
+                        </tr>
+                        <tr>
+                            <td>Avg Deliveries/Driver</td>
+                            <td style="text-align: right;">@_analytics.AvgDeliveriesPerDriver.ToString("F1")</td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Recent Activity -->
+    <MudItem xs="12">
+        <MudCard Elevation="2">
+            <MudCardHeader Style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 700;">🕐 Recent Activity</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudTable Items="@_recentBookings" Hover="true" Striped="true" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Booking #</MudTh>
+                        <MudTh>Customer</MudTh>
+                        <MudTh>Cargo Type</MudTh>
+                        <MudTh>Status</MudTh>
+                        <MudTh>Amount</MudTh>
+                        <MudTh>Date</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Booking #">@context.BookingNumber</MudTd>
+                        <MudTd DataLabel="Customer">@context.Customer?.Email</MudTd>
+                        <MudTd DataLabel="Cargo Type">
+                            <MudChip Size="Size.Small">@context.CargoType</MudChip>
+                        </MudTd>
+                        <MudTd DataLabel="Status">
+                            <MudChip Size="Size.Small" Color="@GetStatusColor(context.Status)">
+                                @context.Status
+                            </MudChip>
+                        </MudTd>
+                        <MudTd DataLabel="Amount">${@context.EstimatedPrice:F2}</MudTd>
+                        <MudTd DataLabel="Date">@context.CreatedAt.ToString("MMM dd, HH:mm")</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private AnalyticsData _analytics = new();
+    private StatusDistribution _statusDistribution = new();
+    private Dictionary<string, int> _cargoTypeStats = new();
+    private List<Booking> _recentBookings = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAnalytics();
+    }
+
+    private async Task LoadAnalytics()
+    {
+        var allBookings = await DbContext.Bookings
+            .Include(b => b.Customer)
+            .Include(b => b.Driver)
+            .ToListAsync();
+
+        var completedBookings = allBookings.Where(b => b.Status == BookingStatus.Delivered).ToList();
+
+        _analytics = new AnalyticsData
+        {
+            TotalRevenue = completedBookings.Sum(b => b.FinalPrice ?? b.EstimatedPrice),
+            TotalBookings = allBookings.Count,
+            CompletionRate = allBookings.Any() ? (int)((completedBookings.Count / (double)allBookings.Count) * 100) : 0,
+            ActiveUsers = await DbContext.Users.CountAsync(u => u.IsActive),
+            ActiveDrivers = await DbContext.Users.CountAsync(u => u.Role == UserRole.Driver && u.IsAvailable),
+            AvgDeliveryTime = "1.8 hrs",
+            AvgBookingValue = completedBookings.Any() ? completedBookings.Average(b => b.FinalPrice ?? b.EstimatedPrice) : 0,
+            HighestBooking = completedBookings.Any() ? completedBookings.Max(b => b.FinalPrice ?? b.EstimatedPrice) : 0,
+            LowestBooking = completedBookings.Any() ? completedBookings.Min(b => b.FinalPrice ?? b.EstimatedPrice) : 0,
+            CompletedPayments = allBookings.Count(b => b.PaymentStatus == PaymentStatus.Completed),
+            PendingPayments = allBookings.Count(b => b.PaymentStatus == PaymentStatus.Pending),
+            TotalDrivers = await DbContext.Users.CountAsync(u => u.Role == UserRole.Driver),
+            AvgDriverRating = await DbContext.Users.Where(u => u.Role == UserRole.Driver).AverageAsync(u => u.Rating),
+            TotalDeliveries = completedBookings.Count,
+            AvgDeliveriesPerDriver = await DbContext.Users.Where(u => u.Role == UserRole.Driver).AnyAsync() 
+                ? completedBookings.Count / (double)await DbContext.Users.CountAsync(u => u.Role == UserRole.Driver) 
+                : 0
+        };
+
+        _statusDistribution = new StatusDistribution
+        {
+            Pending = allBookings.Count(b => b.Status == BookingStatus.Pending || b.Status == BookingStatus.Searching),
+            Active = allBookings.Count(b => b.Status == BookingStatus.Accepted || b.Status == BookingStatus.DriverEnRoute || 
+                                           b.Status == BookingStatus.Arrived || b.Status == BookingStatus.PickedUp || 
+                                           b.Status == BookingStatus.InTransit),
+            Completed = completedBookings.Count,
+            Cancelled = allBookings.Count(b => b.Status == BookingStatus.Cancelled || b.Status == BookingStatus.Failed)
+        };
+
+        _cargoTypeStats = allBookings.GroupBy(b => b.CargoType.ToString())
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        _recentBookings = allBookings.OrderByDescending(b => b.CreatedAt).Take(10).ToList();
+    }
+
+    private double GetPercentage(int value)
+    {
+        var total = _statusDistribution.Pending + _statusDistribution.Active + 
+                   _statusDistribution.Completed + _statusDistribution.Cancelled;
+        return total > 0 ? (value / (double)total) * 100 : 0;
+    }
+
+    private double GetCargoPercentage(int value)
+    {
+        var total = _cargoTypeStats.Values.Sum();
+        return total > 0 ? (value / (double)total) * 100 : 0;
+    }
+
+    private Color GetStatusColor(BookingStatus status)
+    {
+        return status switch
+        {
+            BookingStatus.Pending => Color.Default,
+            BookingStatus.Searching => Color.Warning,
+            BookingStatus.Accepted => Color.Info,
+            BookingStatus.DriverEnRoute => Color.Primary,
+            BookingStatus.Arrived => Color.Primary,
+            BookingStatus.PickedUp => Color.Primary,
+            BookingStatus.InTransit => Color.Primary,
+            BookingStatus.Delivered => Color.Success,
+            BookingStatus.Cancelled => Color.Error,
+            BookingStatus.Failed => Color.Error,
+            _ => Color.Default
+        };
+    }
+
+    private class AnalyticsData
+    {
+        public decimal TotalRevenue { get; set; }
+        public int TotalBookings { get; set; }
+        public int CompletionRate { get; set; }
+        public int ActiveUsers { get; set; }
+        public int ActiveDrivers { get; set; }
+        public string AvgDeliveryTime { get; set; } = "";
+        public decimal AvgBookingValue { get; set; }
+        public decimal HighestBooking { get; set; }
+        public decimal LowestBooking { get; set; }
+        public int CompletedPayments { get; set; }
+        public int PendingPayments { get; set; }
+        public int TotalDrivers { get; set; }
+        public double AvgDriverRating { get; set; }
+        public int TotalDeliveries { get; set; }
+        public double AvgDeliveriesPerDriver { get; set; }
+    }
+
+    private class StatusDistribution
+    {
+        public int Pending { get; set; }
+        public int Active { get; set; }
+        public int Completed { get; set; }
+        public int Cancelled { get; set; }
+    }
+}

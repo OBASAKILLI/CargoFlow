@@ -1,0 +1,126 @@
+@page "/driver/management"
+
+<PageTitle>Driver Management - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000; margin-bottom: 4px;">Driver Management</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Manage drivers and verify documents</MudText>
+            </div>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd">
+                Add Driver
+            </MudButton>
+        </div>
+    </MudItem>
+
+    <!-- Driver Stats -->
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.body2" Style="color: #6b7280; margin-bottom: 4px;">Total Drivers</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">45</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.body2" Style="color: #6b7280; margin-bottom: 4px;">Active</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #10b981;">38</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.body2" Style="color: #6b7280; margin-bottom: 4px;">Pending Verification</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #f59e0b;">5</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="3">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent Class="pa-4">
+                <MudText Typo="Typo.body2" Style="color: #6b7280; margin-bottom: 4px;">Avg Rating</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">4.7 ⭐</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <!-- Drivers List -->
+    <MudItem xs="12">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardHeader Class="pb-0">
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6" Style="font-weight: 600; color: #000000;">All Drivers</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudTable Items="@_drivers" Hover="true" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Driver</MudTh>
+                        <MudTh>Phone</MudTh>
+                        <MudTh>Vehicle</MudTh>
+                        <MudTh>Rating</MudTh>
+                        <MudTh>Trips</MudTh>
+                        <MudTh>Status</MudTh>
+                        <MudTh>Actions</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>
+                            <div class="d-flex align-center">
+                                <MudAvatar Color="Color.Primary" Size="Size.Small" Style="margin-right: 8px;">@context.Name[0]</MudAvatar>
+                                <div>
+                                    <MudText Typo="Typo.body2" Style="font-weight: 600;">@context.Name</MudText>
+                                    <MudText Typo="Typo.caption" Style="color: #6b7280;">@context.License</MudText>
+                                </div>
+                            </div>
+                        </MudTd>
+                        <MudTd>@context.Phone</MudTd>
+                        <MudTd>@context.Vehicle</MudTd>
+                        <MudTd>⭐ @context.Rating</MudTd>
+                        <MudTd>@context.Trips</MudTd>
+                        <MudTd><MudChip Size="Size.Small" Color="@context.StatusColor">@context.Status</MudChip></MudTd>
+                        <MudTd>
+                            <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" />
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<Driver> _drivers = new();
+
+    protected override void OnInitialized()
+    {
+        _drivers = new List<Driver>
+        {
+            new Driver { Name = "Michael Ochieng", Phone = "+254 723 456 789", License = "DL123456", Vehicle = "KCA 234X - Van", Rating = 4.8, Trips = 145, Status = "Active", StatusColor = Color.Success },
+            new Driver { Name = "Peter Mwangi", Phone = "+254 734 567 890", License = "DL234567", Vehicle = "KBZ 567Y - Truck", Rating = 4.9, Trips = 203, Status = "Active", StatusColor = Color.Success },
+            new Driver { Name = "James Otieno", Phone = "+254 745 678 901", License = "DL345678", Vehicle = "KCB 890Z - Van", Rating = 4.6, Trips = 98, Status = "Active", StatusColor = Color.Success },
+            new Driver { Name = "David Kamau", Phone = "+254 756 789 012", License = "DL456789", Vehicle = "KDA 123A - Pickup", Rating = 4.7, Trips = 67, Status = "Pending", StatusColor = Color.Warning },
+            new Driver { Name = "John Wanjiru", Phone = "+254 767 890 123", License = "DL567890", Vehicle = "KDB 456B - Van", Rating = 4.5, Trips = 45, Status = "Inactive", StatusColor = Color.Default },
+        };
+    }
+
+    private class Driver
+    {
+        public string Name { get; set; }
+        public string Phone { get; set; }
+        public string License { get; set; }
+        public string Vehicle { get; set; }
+        public double Rating { get; set; }
+        public int Trips { get; set; }
+        public string Status { get; set; }
+        public Color StatusColor { get; set; }
+    }
+}

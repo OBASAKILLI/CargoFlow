@@ -1,0 +1,141 @@
+@page "/login"
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager NavigationManager
+@inject IToastService ToastService
+
+<PageTitle>Login - CargoFlow</PageTitle>
+
+<div class="auth-container">
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12" sm="8" md="6" lg="4">
+            <MudCard Elevation="4" Class="auth-card">
+                <MudCardContent>
+                    <div class="text-center mb-4">
+                        <MudText Typo="Typo.h4" Color="Color.Primary">CargoFlow</MudText>
+                        <MudText Typo="Typo.body1" Color="Color.Secondary">Sign in to your account</MudText>
+                    </div>
+
+                    <EditForm Model="@_model" OnValidSubmit="@HandleLogin">
+                        <DataAnnotationsValidator />
+                        
+                        <MudTextField @bind-Value="_model.Email" 
+                                    Label="Email" 
+                                    Variant="Variant.Outlined" 
+                                    InputType="InputType.Email"
+                                    Required="true"
+                                    Class="mb-3" />
+
+                        <MudTextField @bind-Value="_model.Password" 
+                                    Label="Password" 
+                                    Variant="Variant.Outlined" 
+                                    InputType="InputType.Password"
+                                    Required="true"
+                                    Class="mb-3" />
+
+                        <MudCheckBox @bind-Checked="_model.RememberMe" 
+                                   Label="Remember me" 
+                                   Color="Color.Primary" 
+                                   Class="mb-3" />
+
+                        <MudButton ButtonType="ButtonType.Submit" 
+                                 Variant="Variant.Filled" 
+                                 Color="Color.Primary" 
+                                 FullWidth="true"
+                                 Size="Size.Large"
+                                 Disabled="@_isLoading">
+                            @if (_isLoading)
+                            {
+                                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                                <span class="ml-2">Signing in...</span>
+                            }
+                            else
+                            {
+                                <span>Sign In</span>
+                            }
+                        </MudButton>
+                    </EditForm>
+
+                    <MudDivider Class="my-4" />
+
+                    <div class="text-center">
+                        <MudLink Href="/forgot-password" Color="Color.Primary">Forgot Password?</MudLink>
+                    </div>
+                </MudCardContent>
+            </MudCard>
+
+            <MudPaper Elevation="0" Class="text-center mt-3 pa-3">
+                <MudText>
+                    Don't have an account? 
+                    <MudLink Href="/register" Color="Color.Primary">Sign Up</MudLink>
+                </MudText>
+            </MudPaper>
+
+            <MudPaper Elevation="1" Class="mt-4 pa-3">
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Demo Accounts:</MudText>
+                <MudText Typo="Typo.body2">Customer: customer@test.com / Customer@123</MudText>
+                <MudText Typo="Typo.body2">Driver: driver@test.com / Driver@123</MudText>
+                <MudText Typo="Typo.body2">Admin: admin@cargoflow.com / Admin@123</MudText>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</div>
+
+<style>
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: 12px;
+    }
+</style>
+
+@code {
+    private LoginModel _model = new();
+    private bool _isLoading = false;
+
+    private async Task HandleLogin()
+    {
+        _isLoading = true;
+
+        try
+        {
+            var result = await SignInManager.PasswordSignInAsync(
+                _model.Email, 
+                _model.Password, 
+                _model.RememberMe, 
+                lockoutOnFailure: false);
+
+            if (result.Succeeded)
+            {
+                ToastService.ShowSuccess("Login successful!");
+                NavigationManager.NavigateTo("/", true);
+            }
+            else
+            {
+                ToastService.ShowError("Invalid email or password");
+            }
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"Login error: {ex.Message}");
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private class LoginModel
+    {
+        public string Email { get; set; } = "";
+        public string Password { get; set; } = "";
+        public bool RememberMe { get; set; }
+    }
+}

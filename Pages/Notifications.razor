@@ -1,0 +1,62 @@
+@page "/notifications"
+
+<PageTitle>Notifications - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">Notifications</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Stay updated with your deliveries</MudText>
+            </div>
+            <MudButton Variant="Variant.Text" Color="Color.Primary">Mark all as read</MudButton>
+        </div>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent>
+                @foreach (var notification in _notifications)
+                {
+                    <div style="padding: 16px; border-bottom: 1px solid #f3f4f6; background: @(notification.IsRead ? "white" : "#eff6ff");">
+                        <div class="d-flex align-center mb-2">
+                            <div style="@($"background: {notification.IconBg}; padding: 8px; border-radius: 8px; margin-right: 12px;")">
+                                <MudIcon Icon="@notification.Icon" Style="@($"color: {notification.IconColor};")" />
+                            </div>
+                            <div style="flex: 1;">
+                                <MudText Typo="Typo.body1" Style="font-weight: 600;">@notification.Title</MudText>
+                                <MudText Typo="Typo.body2" Style="color: #6b7280;">@notification.Message</MudText>
+                                <MudText Typo="Typo.caption" Style="color: #9ca3af;">@notification.Time</MudText>
+                            </div>
+                            @if (!notification.IsRead)
+                            {
+                                <MudIcon Icon="@Icons.Material.Filled.Circle" Style="color: #3b82f6; font-size: 12px;" />
+                            }
+                        </div>
+                    </div>
+                }
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<Notification> _notifications = new()
+    {
+        new Notification { Title = "Booking Confirmed", Message = "Your booking CF20241021001 has been confirmed", Time = "2 minutes ago", IsRead = false, Icon = Icons.Material.Filled.CheckCircle, IconColor = "#10b981", IconBg = "#f0fdf4" },
+        new Notification { Title = "Driver Assigned", Message = "Michael Ochieng has been assigned to your delivery", Time = "1 hour ago", IsRead = false, Icon = Icons.Material.Filled.Person, IconColor = "#3b82f6", IconBg = "#eff6ff" },
+        new Notification { Title = "Payment Received", Message = "Payment of KES 12,750 received via M-Pesa", Time = "3 hours ago", IsRead = true, Icon = Icons.Material.Filled.Payment, IconColor = "#f59e0b", IconBg = "#fef3c7" },
+        new Notification { Title = "Delivery Completed", Message = "Your package has been delivered successfully", Time = "1 day ago", IsRead = true, Icon = Icons.Material.Filled.LocalShipping, IconColor = "#10b981", IconBg = "#f0fdf4" },
+    };
+
+    private class Notification
+    {
+        public string Title { get; set; }
+        public string Message { get; set; }
+        public string Time { get; set; }
+        public bool IsRead { get; set; }
+        public string Icon { get; set; }
+        public string IconColor { get; set; }
+        public string IconBg { get; set; }
+    }
+}

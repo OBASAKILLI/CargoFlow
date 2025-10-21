@@ -1,0 +1,43 @@
+@page "/warehouse"
+
+<PageTitle>Warehouse - CargoFlow</PageTitle>
+
+<MudGrid>
+    <MudItem xs="12" Class="mb-3">
+        <MudText Typo="Typo.h4" Style="font-weight: 700; color: #000000;">Warehouse Management</MudText>
+        <MudText Typo="Typo.body2" Style="color: #6b7280;">Manage storage facilities and inventory</MudText>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="4">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent>
+                <MudText Typo="Typo.h6" Style="font-weight: 600;">Westlands Warehouse</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Capacity: 85% (425/500 packages)</MudText>
+                <MudProgressLinear Color="Color.Success" Value="85" Class="my-2" />
+                <MudText Typo="Typo.caption">Manager: John Doe</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="4">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent>
+                <MudText Typo="Typo.h6" Style="font-weight: 600;">Industrial Area</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Capacity: 62% (310/500 packages)</MudText>
+                <MudProgressLinear Color="Color.Info" Value="62" Class="my-2" />
+                <MudText Typo="Typo.caption">Manager: Jane Smith</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="4">
+        <MudCard Elevation="0" Style="border-radius: 12px; border: 1px solid #e2e8f0;">
+            <MudCardContent>
+                <MudText Typo="Typo.h6" Style="font-weight: 600;">Mombasa Road</MudText>
+                <MudText Typo="Typo.body2" Style="color: #6b7280;">Capacity: 40% (200/500 packages)</MudText>
+                <MudProgressLinear Color="Color.Primary" Value="40" Class="my-2" />
+                <MudText Typo="Typo.caption">Manager: Peter Kamau</MudText>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
